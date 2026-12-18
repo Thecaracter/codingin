@@ -6,60 +6,6 @@ import { getContent } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
-const portfolio = [
-  {
-    name: "klinik_ads",
-    title: "Website klinik + booking + asisten AI",
-    desc: "Website ADA Dental Studio dengan booking slot real-time, live chat asisten AI, dan dashboard admin berbasis Google Sheets.",
-    tech: ["Next.js", "React", "Firebase", "Google Sheets"],
-    repo: "https://github.com/Thecaracter/klinik_ads",
-    live: "https://klinik-ads.vercel.app",
-    badge: "Live",
-  },
-  {
-    name: "Lokana",
-    title: "Aplikasi desktop ruang kerja admin",
-    desc: "Semua dunia chat dalam satu ruang: WhatsApp pelanggan, Excel asli, panel notifikasi, dan AI Agent yang meminta izin sebelum bertindak.",
-    tech: ["Rust", "Tauri", "TypeScript", "AI Agent"],
-    repo: "https://github.com/Thecaracter/Lokana",
-    badge: "Dalam pengembangan",
-  },
-  {
-    name: "dikantin_kantin_side_GetX",
-    title: "Dikantin — aplikasi kantin Flutter",
-    desc: "Aplikasi mobile kantin sisi penjual dengan Flutter dan GetX, bagian dari produk Dikantin yang terbit di Play Store.",
-    tech: ["Flutter", "Dart", "GetX"],
-    repo: "https://github.com/Thecaracter/dikantin_kantin_side_GetX",
-    badge: "Mobile",
-  },
-  {
-    name: "inventaris",
-    title: "Sistem inventaris web",
-    desc: "Aplikasi pengelolaan stok berbasis web untuk mencatat barang masuk, keluar, dan sisa persediaan.",
-    tech: ["TypeScript", "Next.js"],
-    repo: "https://github.com/Thecaracter/inventaris",
-    live: "https://inventaris-one-rose.vercel.app",
-    badge: "Live",
-  },
-  {
-    name: "sims_ppob",
-    title: "SIMS PPOB — pembayaran digital",
-    desc: "Aplikasi pembayaran PPOB berbasis web dengan alur transaksi dan riwayat pembayaran.",
-    tech: ["TypeScript", "Next.js"],
-    repo: "https://github.com/Thecaracter/sims_ppob",
-    live: "https://sims-ppob-theta.vercel.app",
-    badge: "Live",
-  },
-  {
-    name: "Pendaftaran",
-    title: "Sistem pendaftaran lomba Laravel",
-    desc: "Aplikasi pendaftaran lomba berbasis Laravel dengan pengelolaan peserta dan data kompetisi.",
-    tech: ["Laravel", "PHP", "MySQL"],
-    repo: "https://github.com/Thecaracter/Pendaftaran",
-    badge: "Laravel",
-  },
-];
-
 const steps = [
   ["Ngobrol soal masalahnya", "Apa yang paling sering bikin admin lembur, order hilang, atau pelanggan tidak terbalas? Dari situ ditentukan satu masalah pertama."],
   ["Ruang lingkup tertulis", "Fitur, harga, waktu, dan yang tidak termasuk, ditulis sebelum mulai. Tambahan dibahas sebagai tahap berikutnya, bukan tagihan kejutan."],
@@ -70,7 +16,8 @@ const steps = [
 
 export default async function Home() {
   const content = await getContent();
-  const { hero, contact, services, products, tiers, prices, faqs } = content;
+  const { hero, contact, services, products, portfolio, tiers, prices, faqs } = content;
+  const visiblePortfolio = portfolio.filter((item) => item.visible && item.name.trim());
   const visibleProducts = products.filter((p) => p.visible && p.name.trim());
   const waLink = (text: string) =>
     `https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(text)}`;
@@ -258,7 +205,7 @@ export default async function Home() {
         <section className="block" id="layanan">
           <div className="wrap">
             <p className="eyebrow">Layanan</p>
-            <h2>Tujuh sistem, satu prinsip: dipakai admin setiap hari.</h2>
+            <h2>Enam sistem, satu prinsip: dipakai admin setiap hari.</h2>
             <p className="lead">
               Mulai dari satu yang paling terasa hasilnya. Semua harga kisaran awal untuk
               ruang lingkup standar, finalnya tertulis sebelum mulai.
@@ -436,8 +383,12 @@ export default async function Home() {
               </a>
             </div>
             <div className="portfolio-grid">
-              {portfolio.map((item) => (
+              {visiblePortfolio.map((item) => (
                 <article className="repo-card" key={item.name}>
+                  {item.imageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className="repo-img" src={item.imageUrl} alt={`Tampilan ${item.title}`} loading="lazy" />
+                  ) : null}
                   <div className="repo-top">
                     <span className="repo-name">{item.name}</span>
                     <span className="repo-badge">{item.badge}</span>
@@ -448,7 +399,9 @@ export default async function Home() {
                     {item.tech.map((t) => <span className="chip" key={t}>{t}</span>)}
                   </div>
                   <div className="repo-links">
-                    <a href={item.repo} target="_blank" rel="noopener noreferrer">Lihat repo ↗</a>
+                    {item.repo ? (
+                      <a href={item.repo} target="_blank" rel="noopener noreferrer">Lihat repo ↗</a>
+                    ) : null}
                     {item.live && (
                       <a href={item.live} target="_blank" rel="noopener noreferrer">Buka live ↗</a>
                     )}
@@ -468,8 +421,8 @@ export default async function Home() {
               <p className="lead">
                 coding.in adalah perusahaan pengembang perangkat lunak berbasis di Jakarta
                 yang membangun sistem operasional untuk klinik dan perusahaan jasa:
-                asisten WhatsApp, booking online, website penghasil leads, laporan
-                otomatis, CRM, aplikasi internal, dan aplikasi mobile.
+                asisten WhatsApp, booking online, website penghasil leads, dashboard
+                operasional, aplikasi internal, dan aplikasi mobile.
               </p>
               <p>
                 Fokus perusahaan sempit dengan sengaja: bisnis yang order, booking, dan
@@ -485,7 +438,7 @@ export default async function Home() {
             </div>
             <div className="fact-card">
               <div className="fact"><span>Bidang usaha</span>Pengembangan perangkat lunak dan otomasi operasional perusahaan.</div>
-              <div className="fact"><span>Layanan inti</span>Asisten AI WhatsApp, booking online, website perusahaan, laporan otomatis, CRM, aplikasi internal dan mobile.</div>
+              <div className="fact"><span>Layanan inti</span>Asisten AI WhatsApp, booking online, website perusahaan, dashboard operasional, aplikasi internal dan mobile.</div>
               <div className="fact"><span>Area layanan</span>Berbasis di Jakarta Barat, melayani Jabodetabek dan jarak jauh ke seluruh Indonesia.</div>
               <div className="fact"><span>Cara kerja sama</span>Pemetaan kebutuhan, penawaran tertulis, demo yang bisa dicoba, lalu pendampingan admin sampai sistem dipakai.</div>
               <div className="fact">

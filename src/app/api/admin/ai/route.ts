@@ -6,8 +6,8 @@ export const runtime = "nodejs";
 const SYSTEM_PROMPT = [
   "Kamu copywriter coding.in, perusahaan pengembang perangkat lunak di Jakarta",
   "yang membangun sistem operasional untuk klinik dan perusahaan jasa:",
-  "asisten AI WhatsApp, booking online, website perusahaan, laporan otomatis,",
-  "CRM, aplikasi internal, dan aplikasi mobile.",
+  "asisten AI WhatsApp, booking online, website perusahaan, dashboard operasional,",
+  "aplikasi internal, dan aplikasi mobile.",
   "Tulis dalam bahasa Indonesia yang operasional dan konkret, sebut masalah",
   "nyata admin (chat tidak terbalas, booking bentrok, rekap manual) dan hasil",
   "nyatanya. Dilarang mengarang klien, testimoni, jumlah pengguna, atau angka",
@@ -45,7 +45,7 @@ function templateDraft(prompt: string, context: string): string {
   if (/booking|jadwal|reservasi|antri/.test(lower))
     solusi.push("booking online tempat pelanggan memilih layanan dan jam sendiri, jadwal terkunci otomatis, dan pengingat terkirim sebelum jadwal");
   if (/laporan|rekap|excel|stok|piutang/.test(lower))
-    solusi.push("laporan otomatis yang menarik data dari Excel atau Google Sheets dan mengirim ringkasannya ke WhatsApp owner setiap pagi");
+    solusi.push("dashboard operasional yang menarik data dari Excel atau Google Sheets, dengan ringkasan yang bisa dikirim ke WhatsApp owner");
   if (/lead|sales|follow|prospek/.test(lower))
     solusi.push("pipeline leads satu layar dengan status, penanggung jawab, dan pengingat follow-up terjadwal");
   if (/website|web\b|google|seo/.test(lower))

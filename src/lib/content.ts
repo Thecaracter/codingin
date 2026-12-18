@@ -47,6 +47,18 @@ export type Product = {
   visible: boolean;
 };
 
+export type PortfolioItem = {
+  name: string;
+  title: string;
+  desc: string;
+  tech: string[];
+  repo: string;
+  live: string;
+  badge: string;
+  imageUrl: string;
+  visible: boolean;
+};
+
 export type SiteContent = {
   announcement: string;
   hero: {
@@ -65,17 +77,110 @@ export type SiteContent = {
   };
   services: Service[];
   products: Product[];
+  portfolio: PortfolioItem[];
   tiers: Tier[];
   prices: PriceRow[];
   faqs: Faq[];
 };
+
+
+const PORTFOLIO_DEFAULT: PortfolioItem[] = [
+  {
+    name: "klinik_ads",
+    title: "Website klinik + booking + asisten AI",
+    desc: "Website ADA Dental Studio dengan booking slot real-time, live chat asisten AI, dan dashboard admin berbasis Google Sheets.",
+    tech: ["Next.js", "React", "Firebase", "Google Sheets"],
+    repo: "https://github.com/Thecaracter/klinik_ads",
+    live: "https://klinik-ads.vercel.app",
+    badge: "Live",
+    imageUrl: "/demo-klinik.jpg",
+    visible: true,
+  },
+  {
+    name: "Lokana",
+    title: "Aplikasi desktop ruang kerja admin",
+    desc: "Semua dunia chat dalam satu ruang: WhatsApp pelanggan, Excel asli, panel notifikasi, dan AI Agent yang meminta izin sebelum bertindak.",
+    tech: ["Rust", "Tauri", "TypeScript", "AI Agent"],
+    repo: "https://github.com/Thecaracter/Lokana",
+    live: "",
+    badge: "Dalam pengembangan",
+    imageUrl: "",
+    visible: true,
+  },
+  {
+    name: "inventaris",
+    title: "Sistem inventaris web",
+    desc: "Aplikasi pengelolaan stok berbasis web untuk mencatat barang masuk, keluar, dan sisa persediaan, dengan akses login admin.",
+    tech: ["TypeScript", "Next.js"],
+    repo: "https://github.com/Thecaracter/inventaris",
+    live: "https://inventaris-barang-chi.vercel.app",
+    badge: "Live",
+    imageUrl: "",
+    visible: true,
+  },
+  {
+    name: "sims_ppob",
+    title: "SIMS PPOB — pembayaran digital",
+    desc: "Aplikasi pembayaran PPOB berbasis web dengan alur transaksi dan riwayat pembayaran.",
+    tech: ["TypeScript", "Next.js"],
+    repo: "https://github.com/Thecaracter/sims_ppob",
+    live: "https://sims-ppob-rizqinurandiputra.vercel.app",
+    badge: "Live",
+    imageUrl: "",
+    visible: true,
+  },
+  {
+    name: "mini_dashboard_disbursement",
+    title: "Dashboard pencairan dana",
+    desc: "Dashboard operasional untuk memantau pencairan dan transaksi keuangan dari satu layar, dengan akses login.",
+    tech: ["Next.js", "TypeScript"],
+    repo: "https://github.com/Thecaracter/mini_dashboard_disbursement",
+    live: "https://dashboard-three-gules-36.vercel.app",
+    badge: "Dashboard keuangan",
+    imageUrl: "",
+    visible: true,
+  },
+  {
+    name: "dikantin_kantin_side_GetX",
+    title: "Dikantin — aplikasi kantin Flutter",
+    desc: "Aplikasi mobile kantin sisi penjual dengan Flutter dan GetX untuk mengelola menu dan pesanan.",
+    tech: ["Flutter", "Dart", "GetX"],
+    repo: "https://github.com/Thecaracter/dikantin_kantin_side_GetX",
+    live: "",
+    badge: "Mobile",
+    imageUrl: "",
+    visible: true,
+  },
+  {
+    name: "Pendaftaran",
+    title: "Sistem pendaftaran lomba Laravel",
+    desc: "Aplikasi pendaftaran lomba berbasis Laravel dengan pengelolaan peserta dan data kompetisi.",
+    tech: ["Laravel", "PHP", "MySQL"],
+    repo: "https://github.com/Thecaracter/Pendaftaran",
+    live: "",
+    badge: "Laravel",
+    imageUrl: "",
+    visible: true,
+  },
+  {
+    name: "dashboard-iot",
+    title: "Dashboard IoT realtime",
+    desc: "Dashboard pemantauan data perangkat IoT secara realtime dalam satu layar.",
+    tech: ["Vite", "TypeScript"],
+    repo: "https://github.com/Thecaracter/dashboard-iot",
+    live: "https://dashboard-iot-ten.vercel.app",
+    badge: "Dashboard realtime",
+    imageUrl: "",
+    visible: true,
+  },
+];
 
 export const DEFAULT_CONTENT: SiteContent = {
   announcement: "",
   hero: {
     badge: "Demo klinik bisa dicoba sekarang",
     titleLines: ["Operasional bisnis rapi,", "tanpa admin", "kerja dua kali."],
-    sub: "coding.in membangun asisten WhatsApp, booking online, website, dan laporan otomatis untuk klinik dan perusahaan jasa yang operasionalnya masih manual.",
+    sub: "coding.in membangun asisten WhatsApp, booking online, website, dan dashboard operasional untuk klinik dan perusahaan jasa yang operasionalnya masih manual.",
     noteStrong: "Satu pintu untuk sistem operasional perusahaan.",
     note: "Harga dan ruang lingkup tertulis di awal, demo bisa dicoba sebelum pelunasan.",
   },
@@ -116,35 +221,26 @@ export const DEFAULT_CONTENT: SiteContent = {
     },
     {
       num: "04",
-      title: "Laporan otomatis ke WhatsApp owner",
-      desc: "Penjualan, stok, dan piutang ditarik otomatis dari Excel atau Google Sheets. Ringkasannya masuk WhatsApp owner setiap pagi, tanpa rekap manual.",
-      points: ["Rekap harian dan mingguan", "Peringatan stok menipis", "Peringatan piutang jatuh tempo"],
+      title: "Dashboard & laporan operasional",
+      desc: "Penjualan, stok, piutang, dan pencairan terpantau dari satu dashboard, bukan rekap manual satu-satu. Ringkasannya bisa dikirim ke WhatsApp owner sebagai opsi.",
+      points: ["Dashboard penjualan, stok, dan piutang", "Rekap harian dan mingguan otomatis", "Peringatan stok menipis dan piutang jatuh tempo"],
       fit: "Distributor, toko multi-cabang, seller e-commerce",
       time: "1–3 minggu per alur",
       price: "Setup Rp2–5 jt · Rp299–599 rb/bln",
     },
     {
       num: "05",
-      title: "CRM pipeline sales berbasis WhatsApp",
-      desc: "Leads tidak lagi tercecer di HP masing-masing sales. Setiap prospek punya status, penanggung jawab, dan pengingat follow-up. Harga flat per perusahaan, bukan per user.",
-      points: ["Pipeline seluruh tim satu layar", "Pengingat follow-up otomatis", "Flat per perusahaan"],
-      fit: "Properti, dealer, distributor B2B, tim sales 3–20 orang",
-      time: "2–4 minggu",
-      price: "Setup Rp3–6 jt · Rp399–799 rb/bln",
-    },
-    {
-      num: "06",
       title: "Aplikasi internal sesuai SOP",
-      desc: "Stok, invoice, absensi, approval, dan tracking order mengikuti cara kerja perusahaan Bapak/Ibu. Dibangun per modul, dibayar per tahap yang selesai.",
+      desc: "Inventaris, pembayaran PPOB, pendaftaran, absensi, dan tracking order mengikuti cara kerja perusahaan Bapak/Ibu. Dibangun per modul, dibayar per tahap yang selesai.",
       points: ["Multi-role: owner, admin, gudang, sales", "Ekspor Excel, laporan per cabang", "Ruang lingkup tertulis di awal"],
       fit: "Perusahaan 20–200 karyawan, multi-cabang",
       time: "3–8 minggu bertahap",
       price: "Mulai Rp5 jt per modul",
     },
     {
-      num: "07",
+      num: "06",
       title: "Aplikasi mobile Android",
-      desc: "Untuk tim lapangan yang laporannya masih manual: kunjungan sales, absensi GPS dan foto, order katalog. Terhubung ke backend yang sama dengan sistem web.",
+      desc: "Untuk tim lapangan yang laporannya masih manual: kunjungan sales, absensi, order katalog. Dibangun bertahap sebagai MVP, terhubung ke backend yang sama dengan sistem web.",
       points: ["Flutter, satu basis kode", "Terhubung sistem web", "MVP bertahap per fitur"],
       fit: "Distributor, jasa servis, logistik",
       time: "4–8 minggu untuk MVP",
@@ -173,11 +269,11 @@ export const DEFAULT_CONTENT: SiteContent = {
       points: [
         "Semua fitur Klinik Kecil",
         "Website klinik penghasil leads",
-        "Laporan harian ke WhatsApp owner",
+        "Dashboard & ringkasan laporan operasional",
         "Dashboard admin tanpa sentuh kode",
       ],
       hot: true,
-      badge: "Paling dipilih",
+      badge: "Rekomendasi",
     },
     {
       name: "Multi-cabang & Perusahaan",
@@ -200,8 +296,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     { name: "Asisten AI WhatsApp", sub: "Termasuk basis pengetahuan dan pelatihan admin", setup: "Rp1,5–3,5 juta", subscription: "Rp349–799 ribu/bln" },
     { name: "Booking online + pengingat WA", sub: "Termasuk website booking bermerek perusahaan", setup: "Rp1,5–3 juta", subscription: "Rp199–399 ribu/bln/cabang" },
     { name: "Website perusahaan", sub: "Profil, layanan, portofolio, form leads, SEO lokal", setup: "Rp2,9–5,9 juta", subscription: "Perawatan Rp150–350 ribu/bln" },
-    { name: "Laporan otomatis ke WA owner", sub: "Per alur laporan dari Excel/Google Sheets", setup: "Rp2–5 juta", subscription: "Rp299–599 ribu/bln" },
-    { name: "CRM pipeline sales", sub: "Flat per perusahaan, bukan per user", setup: "Rp3–6 juta", subscription: "Rp399–799 ribu/bln" },
+    { name: "Dashboard & laporan operasional", sub: "Per alur data dari Excel/Google Sheets/sistem yang ada", setup: "Rp2–5 juta", subscription: "Rp299–599 ribu/bln" },
     { name: "Aplikasi internal", sub: "Per modul, dibayar per tahap selesai", setup: "Mulai Rp5 juta", subscription: "Perawatan sesuai modul" },
     { name: "Aplikasi mobile Android (MVP)", sub: "Terhubung backend web yang sama", setup: "Mulai Rp10 juta", subscription: "Rp500 ribu–1 juta/bln" },
   ],
@@ -240,7 +335,42 @@ export const DEFAULT_CONTENT: SiteContent = {
       imageUrl: "",
       visible: true,
     },
+    {
+      name: "Paket Website Perusahaan + Form Leads",
+      tagline: "Seperti website coding.in ini: profil, layanan, harga terbuka, form masuk ke dashboard",
+      desc: "Website perusahaan yang dibangun untuk menghasilkan leads, bukan sekadar brosur online: layanan dan harga jelas, bukti kerja bisa dibuka, form penawaran masuk ke dashboard admin, dan tombol WhatsApp di setiap bagian penting.",
+      price: "Rp2,9–5,9 jt · perawatan Rp150–350 rb/bulan",
+      badge: "",
+      features: [
+        "Profil, layanan, portofolio, dan harga terbuka",
+        "Form leads tersimpan rapi, bukan tercecer di chat",
+        "SEO dasar + halaman per layanan",
+        "Konten bisa diedit sendiri dari dashboard admin",
+      ],
+      ctaText: "Minta penawaran",
+      ctaUrl: "",
+      imageUrl: "",
+      visible: true,
+    },
+    {
+      name: "Dashboard Operasional",
+      tagline: "Inventaris, pencairan, dan laporan terpantau dari satu layar",
+      desc: "Dashboard untuk memantau stok, transaksi, dan pencairan tanpa rekap manual. Dibangun mengikuti alur data perusahaan Bapak/Ibu, dengan akses login per peran supaya angka sensitif tidak terbuka untuk semua orang.",
+      price: "Setup Rp2–5 jt · Rp299–599 rb/bulan",
+      badge: "",
+      features: [
+        "Pantau stok, penjualan, dan piutang real-time",
+        "Login per peran: owner, admin, gudang",
+        "Rekap harian dan mingguan otomatis",
+        "Ringkasan bisa dikirim ke WhatsApp owner",
+      ],
+      ctaText: "Minta pemetaan kebutuhan",
+      ctaUrl: "",
+      imageUrl: "",
+      visible: true,
+    },
   ],
+  portfolio: PORTFOLIO_DEFAULT,
   faqs: [
     {
       q: "WhatsApp-nya resmi atau tidak? Nomor saya aman?",
@@ -352,6 +482,19 @@ export function mergeContent(raw: unknown): SiteContent {
           visible: p.visible !== false,
         }))
       : d.products,
+    portfolio: Array.isArray(raw.portfolio)
+      ? raw.portfolio.filter(isObj).map((p) => ({
+          name: str(p.name, ""),
+          title: str(p.title, ""),
+          desc: str(p.desc, ""),
+          tech: strArr(p.tech, []),
+          repo: str(p.repo, ""),
+          live: str(p.live, ""),
+          badge: str(p.badge, ""),
+          imageUrl: str(p.imageUrl, ""),
+          visible: p.visible !== false,
+        }))
+      : d.portfolio,
     faqs: Array.isArray(raw.faqs) && raw.faqs.length
       ? raw.faqs.filter(isObj).map((f) => ({ q: str(f.q, ""), a: str(f.a, "") }))
       : d.faqs,
