@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     "dashboard laporan otomatis",
     "coding.in",
   ],
-  authors: [{ name: "Rizqi Nur Andi Putra" }],
+  authors: [{ name: "coding.in" }],
   openGraph: {
     title: "coding.in — Satu masalah dulu. Baru sistemnya.",
     description:
@@ -66,8 +66,7 @@ const jsonLd = {
   url: siteUrl,
   telephone: "+62-851-1753-1567",
   email: "rizqinurandiputra1@gmail.com",
-  founder: { "@type": "Person", name: "Rizqi Nur Andi Putra" },
-  address: {
+    address: {
     "@type": "PostalAddress",
     addressLocality: "Jakarta Barat",
     addressRegion: "DKI Jakarta",
