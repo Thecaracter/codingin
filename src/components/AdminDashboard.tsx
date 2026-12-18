@@ -674,7 +674,7 @@ export default function AdminDashboard() {
                 ...content,
                 tiers: [
                   ...content.tiers,
-                  { name: "", forWhom: "", price: "", sub: "", points: [], hot: false, badge: "" },
+                  { name: "", forWhom: "", price: "", promoPrice: "", promoNote: "", sub: "", points: [], hot: false, badge: "" },
                 ],
               })
             }
@@ -1034,7 +1034,9 @@ function TierEditor({
       <div className="admin-cols">
         <Field label="Nama paket" value={tier.name} onChange={(v) => onChange({ ...tier, name: v })} />
         <Field label="Badge (opsional)" value={tier.badge} onChange={(v) => onChange({ ...tier, badge: v })} />
-        <Field label="Harga setup" value={tier.price} onChange={(v) => onChange({ ...tier, price: v })} />
+        <Field label="Harga setup normal" value={tier.price} onChange={(v) => onChange({ ...tier, price: v })} />
+        <Field label="Harga promo (opsional, dicoret dari normal)" value={tier.promoPrice} onChange={(v) => onChange({ ...tier, promoPrice: v })} />
+        <Field label="Catatan promo (opsional)" value={tier.promoNote} onChange={(v) => onChange({ ...tier, promoNote: v })} />
         <Field label="Langganan" value={tier.sub} onChange={(v) => onChange({ ...tier, sub: v })} />
       </div>
       <Field

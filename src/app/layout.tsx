@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Instrument_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+import Script from "next/script";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -27,7 +30,11 @@ const siteUrl = "https://codingin-ten.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "coding.in — Website, Booking, dan Otomasi WhatsApp untuk Bisnis",
+  title: {
+    default: "coding.in — Website, Booking, dan Otomasi WhatsApp untuk Bisnis",
+    template: "%s | coding.in",
+  },
+  alternates: { canonical: "/" },
   description:
     "Studio perangkat lunak independen di Jakarta. Asisten AI WhatsApp, booking online, website perusahaan, dan laporan otomatis untuk klinik, percetakan, katering, distributor, dan bisnis jasa.",
   keywords: [
@@ -36,6 +43,11 @@ export const metadata: Metadata = {
     "sistem booking online klinik",
     "otomasi WhatsApp bisnis",
     "dashboard laporan otomatis",
+    "website klinik",
+    "booking online klinik",
+    "asisten AI WhatsApp",
+    "jasa website perusahaan",
+    "CRM WhatsApp",
     "coding.in",
   ],
   authors: [{ name: "coding.in" }],
@@ -56,14 +68,28 @@ export const metadata: Metadata = {
       "Website, booking, dan otomasi WhatsApp untuk bisnis yang operasionalnya masih manual.",
     images: ["/og.png"],
   },
-  robots: { index: true, follow: true },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large" },
+  },
+  category: "technology",
 };
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "ProfessionalService",
+  "@type": ["Organization", "ProfessionalService"],
+  "@id": `${siteUrl}/#organization`,
   name: "coding.in",
   url: siteUrl,
+  logo: `${siteUrl}/icon.svg`,
+  image: `${siteUrl}/og.png`,
+  contactPoint: {
+    "@type": "ContactPoint",
+    telephone: "+62-851-1753-1567",
+    contactType: "sales",
+    availableLanguage: ["id"],
+  },
   telephone: "+62-851-1753-1567",
   email: "rizqinurandiputra1@gmail.com",
     address: {
@@ -94,6 +120,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         {children}
+        <Analytics />
+        <SpeedInsights />
+        {process.env.NEXT_PUBLIC_GA_ID ? (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_ID}`}
+              strategy="afterInteractive"
+            />
+            <Script id="ga4" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${process.env.NEXT_PUBLIC_GA_ID}');`}
+            </Script>
+          </>
+        ) : null}
       </body>
     </html>
   );

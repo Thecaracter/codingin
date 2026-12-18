@@ -79,8 +79,69 @@ export default async function Home() {
   );
   const tiktokHandle = contact.tiktok.startsWith("@") ? contact.tiktok : `@${contact.tiktok}`;
 
+  const siteUrl = "https://codingin-ten.vercel.app";
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${siteUrl}/#website`,
+        url: siteUrl,
+        name: "coding.in",
+        inLanguage: "id-ID",
+        publisher: { "@id": `${siteUrl}/#organization` },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+      {
+        "@type": "ItemList",
+        name: "Produk coding.in",
+        itemListElement: visibleProducts.map((prod, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          item: {
+            "@type": "Product",
+            name: prod.name,
+            description: prod.desc,
+            brand: { "@type": "Brand", name: "coding.in" },
+            offers: {
+              "@type": "Offer",
+              priceCurrency: "IDR",
+              description: prod.price,
+              availability: "https://schema.org/InStock",
+              url: prod.ctaUrl || `${siteUrl}/#produk`,
+            },
+          },
+        })),
+      },
+      ...services.map((svc) => ({
+        "@type": "Service",
+        name: svc.title,
+        description: svc.desc,
+        provider: { "@id": `${siteUrl}/#organization` },
+        areaServed: ["Jakarta", "Bogor", "Depok", "Tangerang", "Bekasi", "Indonesia"],
+        offers: {
+          "@type": "Offer",
+          priceCurrency: "IDR",
+          description: svc.price,
+        },
+      })),
+    ],
+  };
+  const landingLinks: Record<string, string> = {
+    "01": "/layanan/asisten-ai-whatsapp",
+    "02": "/layanan/booking-online-klinik",
+    "03": "/layanan/website-perusahaan",
+  };
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <a className="skip" href="#layanan">Lewati ke layanan</a>
       <div className="scroll-progress" aria-hidden="true" />
       {content.announcement ? (
@@ -218,6 +279,9 @@ export default async function Home() {
                     <span>Cocok untuk: {s.fit}</span>
                     <strong>{s.price}</strong>
                   </div>
+                  {landingLinks[s.num] ? (
+                    <a className="svc-more" href={landingLinks[s.num]}>Pelajari layanan ini →</a>
+                  ) : null}
                 </article>
               ))}
               <article className="svc-card svc-cta">
@@ -492,7 +556,15 @@ export default async function Home() {
                   {tier.badge ? <span className="tier-badge">{tier.badge}</span> : null}
                   <p className="tier-name">{tier.name}</p>
                   <p className="tier-for">{tier.forWhom}</p>
-                  <p className="tier-price">{tier.price}<span>setup</span></p>
+                  {tier.promoPrice ? (
+                    <>
+                      <p className="tier-normal"><s>{tier.price}</s><span>setup normal</span></p>
+                      <p className="tier-price tier-promo">{tier.promoPrice}<span>setup</span></p>
+                      {tier.promoNote ? <p className="tier-promo-note">{tier.promoNote}</p> : null}
+                    </>
+                  ) : (
+                    <p className="tier-price">{tier.price}<span>setup</span></p>
+                  )}
                   <p className="tier-sub">{tier.sub}</p>
                   <ul>
                     {tier.points.map((pt) => <li key={pt}>{pt}</li>)}
@@ -525,8 +597,8 @@ export default async function Home() {
                 <p className="eyebrow">Catatan biaya</p>
                 <ul className="check-list">
                   <li>Biaya pihak ketiga dibayar sesuai tagihan aslinya, ditunjukkan apa adanya.</li>
-                  <li>Proyek: DP 40–50%, pelunasan setelah demo diterima.</li>
-                  <li>Langganan minimum 3 bulan dibayar di muka, setelah itu bebas berhenti.</li>
+                  <li>Proyek: DP 50%, pelunasan setelah demo diterima.</li>
+                  <li>Langganan minimum 3 bulan dibayar di muka, bulan ke-4 dan seterusnya bebas berhenti kapan pun.</li>
                 </ul>
               </div>
               <div className="white-card accent">
@@ -596,6 +668,13 @@ export default async function Home() {
                 <div><span>Demo live</span><a href="https://klinik-ads.vercel.app" target="_blank" rel="noopener noreferrer">klinik-ads.vercel.app</a></div>
                 <div><span>Basis</span>Cengkareng, Jakarta Barat · Jabodetabek dan jarak jauh</div>
               </div>
+              <nav className="footer-layanan" aria-label="Halaman layanan">
+                <span>Layanan:</span>
+                <a href="/layanan/website-klinik">Website klinik</a>
+                <a href="/layanan/asisten-ai-whatsapp">Asisten AI WhatsApp</a>
+                <a href="/layanan/booking-online-klinik">Booking online klinik</a>
+                <a href="/layanan/website-perusahaan">Website perusahaan</a>
+              </nav>
               <footer>
                 <span>© 2026 coding.in — Jakarta</span>
                 <span>Satu masalah dulu. Baru sistemnya.</span>
