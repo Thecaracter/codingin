@@ -1,11 +1,12 @@
 import LeadForm from "@/components/LeadForm";
+import Motion from "@/components/Motion";
 
 const WA_NUMBER = "6285117531567";
 const waLink = (text: string) =>
   `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
 
 const WA_MAIN = waLink(
-  "Halo Rizqi, saya dari [nama perusahaan]. Proses yang paling sering bikin admin kami lembur adalah: "
+  "Halo coding.in, saya dari [nama perusahaan]. Proses yang paling sering bikin admin kami lembur adalah: "
 );
 
 const services = [
@@ -74,6 +75,60 @@ const services = [
   },
 ];
 
+const portfolio = [
+  {
+    name: "klinik_ads",
+    title: "Website klinik + booking + asisten AI",
+    desc: "Website ADA Dental Studio dengan booking slot real-time, live chat asisten AI, dan dashboard admin berbasis Google Sheets.",
+    tech: ["Next.js", "React", "Firebase", "Google Sheets"],
+    repo: "https://github.com/Thecaracter/klinik_ads",
+    live: "https://klinik-ads.vercel.app",
+    badge: "Live",
+  },
+  {
+    name: "Lokana",
+    title: "Aplikasi desktop ruang kerja admin",
+    desc: "Semua dunia chat dalam satu ruang: WhatsApp pelanggan, Excel asli, panel notifikasi, dan AI Agent yang meminta izin sebelum bertindak.",
+    tech: ["Rust", "Tauri", "TypeScript", "AI Agent"],
+    repo: "https://github.com/Thecaracter/Lokana",
+    badge: "Dalam pengembangan",
+  },
+  {
+    name: "dikantin_kantin_side_GetX",
+    title: "Dikantin — aplikasi kantin Flutter",
+    desc: "Aplikasi mobile kantin sisi penjual dengan Flutter dan GetX, bagian dari produk Dikantin yang terbit di Play Store.",
+    tech: ["Flutter", "Dart", "GetX"],
+    repo: "https://github.com/Thecaracter/dikantin_kantin_side_GetX",
+    badge: "Mobile",
+  },
+  {
+    name: "inventaris",
+    title: "Sistem inventaris web",
+    desc: "Aplikasi pengelolaan stok berbasis web untuk mencatat barang masuk, keluar, dan sisa persediaan.",
+    tech: ["TypeScript", "Next.js"],
+    repo: "https://github.com/Thecaracter/inventaris",
+    live: "https://inventaris-one-rose.vercel.app",
+    badge: "Live",
+  },
+  {
+    name: "sims_ppob",
+    title: "SIMS PPOB — pembayaran digital",
+    desc: "Aplikasi pembayaran PPOB berbasis web dengan alur transaksi dan riwayat pembayaran.",
+    tech: ["TypeScript", "Next.js"],
+    repo: "https://github.com/Thecaracter/sims_ppob",
+    live: "https://sims-ppob-theta.vercel.app",
+    badge: "Live",
+  },
+  {
+    name: "Pendaftaran",
+    title: "Sistem pendaftaran lomba Laravel",
+    desc: "Aplikasi pendaftaran lomba berbasis Laravel dengan pengelolaan peserta dan data kompetisi.",
+    tech: ["Laravel", "PHP", "MySQL"],
+    repo: "https://github.com/Thecaracter/Pendaftaran",
+    badge: "Laravel",
+  },
+];
+
 const prices = [
   ["Asisten AI WhatsApp", "Termasuk basis pengetahuan dan pelatihan admin", "Rp1,5–3,5 juta", "Rp349–799 ribu/bln"],
   ["Booking online + pengingat WA", "Termasuk website booking bermerek perusahaan", "Rp1,5–3 juta", "Rp199–399 ribu/bln/cabang"],
@@ -123,6 +178,7 @@ export default function Home() {
   return (
     <>
       <a className="skip" href="#layanan">Lewati ke layanan</a>
+      <div className="scroll-progress" aria-hidden="true" />
 
       <header>
         <div className="wrap header-in">
@@ -145,10 +201,15 @@ export default function Home() {
       <main>
         {/* HERO */}
         <section className="hero">
+          <div className="hero-bg" aria-hidden="true"><span className="orbit orbit-a" /><span className="orbit orbit-b" /></div>
           <div className="wrap hero-grid">
             <div>
               <span className="pill"><span className="pulse" /> Demo klinik bisa dicoba sekarang</span>
-              <h1>Operasional bisnis rapi, tanpa admin kerja dua kali.</h1>
+              <h1>
+                <span className="line"><span className="line-inner">Operasional bisnis rapi,</span></span>
+                <span className="line"><span className="line-inner">tanpa admin</span></span>
+                <span className="line"><span className="line-inner">kerja dua kali.</span></span>
+              </h1>
               <p className="hero-sub">
                 coding.in membangun asisten WhatsApp, booking online, website, dan laporan
                 otomatis untuk klinik dan perusahaan jasa yang operasionalnya masih manual.
@@ -162,11 +223,14 @@ export default function Home() {
                 </a>
               </div>
               <p className="hero-note">
-                <strong>Dikerjakan langsung oleh founder.</strong> Harga dan ruang lingkup
+                <strong>Satu pintu untuk sistem operasional perusahaan.</strong> Harga dan ruang lingkup
                 tertulis di awal, demo bisa dicoba sebelum pelunasan.
               </p>
             </div>
 
+            <div className="app-wrap">
+              <div className="float-chip chip-a" aria-hidden="true"><span className="pulse" /> Pengingat booking terkirim</div>
+              <div className="float-chip chip-b" aria-hidden="true">Laporan owner · 07.00</div>
             <div className="app" aria-label="Contoh tampilan dashboard coding.in">
               <div className="app-head">
                 <i /><i /><i />
@@ -192,6 +256,7 @@ export default function Home() {
                   <div className="chat-box">
                     <strong>Asisten WhatsApp</strong>
                     <div className="bubble">Halo, besok masih ada jadwal kosong?</div>
+                    <div className="typing" aria-hidden="true"><i /><i /><i /></div>
                     <div className="bubble me">
                       Masih ada pukul 13.00 dan 15.30. Mau saya bantu amankan salah satunya?
                     </div>
@@ -199,18 +264,26 @@ export default function Home() {
                 </div>
               </div>
             </div>
+              <div className="app-toast" aria-hidden="true"><strong>Booking baru masuk</strong><span>Slot terkunci otomatis, admin terinfo.</span></div>
+            </div>
           </div>
 
-          <div className="wrap industries" aria-label="Jenis bisnis yang dilayani">
-            <span>Klinik</span><span>Percetakan</span><span>Katering</span>
-            <span>Distributor</span><span>Properti</span><span>Logistik</span>
+          <div className="industries" aria-label="Jenis bisnis yang dilayani">
+            <div className="marquee">
+              <div className="marquee-track">
+                <span>Klinik</span><span>Percetakan</span><span>Katering</span>
+                <span>Distributor</span><span>Properti</span><span>Logistik</span>
+                <span aria-hidden="true">Klinik</span><span aria-hidden="true">Percetakan</span><span aria-hidden="true">Katering</span>
+                <span aria-hidden="true">Distributor</span><span aria-hidden="true">Properti</span><span aria-hidden="true">Logistik</span>
+              </div>
+            </div>
           </div>
 
           <div className="wrap">
             <div className="proof">
               <div><b>Demo live</b><span>Website, booking, dan asisten AI ADA Dental Studio, Pluit</span></div>
-              <div><b>IPK 3,90</b><span>D3 Manajemen Informatika, Politeknik Negeri Jember, Dengan Pujian</span></div>
-              <div><b>Juara 1 Web Apps 2023</b><span>Sertifikasi BNSP Junior Mobile Programmer</span></div>
+              <div><b>Fokus operasional</b><span>Klinik, percetakan, katering, distributor, properti, logistik</span></div>
+              <div><b>Sistem terhubung</b><span>WhatsApp, website, dan data admin dalam satu alur</span></div>
               <div><b>Harga terbuka</b><span>Kisaran tertulis di halaman ini sejak awal</span></div>
             </div>
           </div>
@@ -246,7 +319,7 @@ export default function Home() {
               <article className="svc-card svc-cta">
                 <h3>Belum tahu butuh yang mana?</h3>
                 <p>
-                  Ceritakan satu proses yang paling sering bikin admin lembur. Rizqi balas
+                  Ceritakan satu proses yang paling sering bikin admin lembur. Tim coding.in membalas
                   dengan pemetaan awal: masalahnya apa, sistem apa yang cocok, kisaran biayanya.
                 </p>
                 <a className="btn" href={WA_MAIN} target="_blank" rel="noopener noreferrer">
@@ -284,46 +357,67 @@ export default function Home() {
               </div>
 
               <div>
-                <div className="proj-card">
-                  <p className="eyebrow muted">Proyek terpilih lainnya</p>
-                  <div className="proj"><strong>Dikantin</strong><span>Aplikasi Android/iOS, terbit di Play Store</span></div>
-                  <div className="proj"><strong>Warta Vibe</strong><span>Otomasi konten dengan n8n dan Astro</span></div>
-                  <div className="proj"><strong>Inventori &amp; SIMS PPOB</strong><span>Pengelolaan stok dan pembayaran</span></div>
-                  <div className="proj"><strong>Aplikasi BPS Probolinggo</strong><span>Pendataan untuk kebutuhan survei</span></div>
-                  <div className="proj">
-                    <strong>Lokana</strong>
-                    <span>Aplikasi desktop ruang kerja admin. Dalam pengembangan dan pengujian, belum dijual.</span>
-                  </div>
-                </div>
                 <div className="honest-card">
                   <strong>Tidak ada testimoni di halaman ini.</strong>
                   <p>
                     coding.in tidak mencantumkan kutipan klien yang tidak bisa diverifikasi.
-                    Buktinya demo yang bisa dibuka dan founder yang bisa dicek di TikTok{" "}
+                    Buktinya demo yang bisa dibuka, portofolio repo di bawah, dan kanal perusahaan di TikTok{" "}
                     <b>@coding.in_</b> dan GitHub <b>Thecaracter</b>.
                   </p>
                 </div>
               </div>
             </div>
+
+            <div className="portfolio-head">
+              <div>
+                <p className="eyebrow">Portofolio GitHub</p>
+                <h3>Repo pilihan yang bisa Bapak/Ibu buka sendiri.</h3>
+              </div>
+              <a className="btn ghost" href="https://github.com/Thecaracter" target="_blank" rel="noopener noreferrer">
+                Semua repo di GitHub
+              </a>
+            </div>
+            <div className="portfolio-grid">
+              {portfolio.map((item) => (
+                <article className="repo-card" key={item.name}>
+                  <div className="repo-top">
+                    <span className="repo-name">{item.name}</span>
+                    <span className="repo-badge">{item.badge}</span>
+                  </div>
+                  <h4>{item.title}</h4>
+                  <p>{item.desc}</p>
+                  <div className="chips">
+                    {item.tech.map((t) => <span className="chip" key={t}>{t}</span>)}
+                  </div>
+                  <div className="repo-links">
+                    <a href={item.repo} target="_blank" rel="noopener noreferrer">Lihat repo ↗</a>
+                    {item.live && (
+                      <a href={item.live} target="_blank" rel="noopener noreferrer">Buka live ↗</a>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 
-        {/* TENTANG */}
+        {/* TENTANG PERUSAHAAN */}
         <section className="block" id="tentang">
           <div className="wrap about-grid">
             <div>
-              <p className="eyebrow">Tentang</p>
-              <h2>Dikerjakan langsung oleh orang yang Bapak/Ibu ajak bicara.</h2>
+              <p className="eyebrow">Tentang perusahaan</p>
+              <h2>Studio perangkat lunak untuk operasional perusahaan jasa.</h2>
               <p className="lead">
-                coding.in adalah studio perangkat lunak independen di Jakarta. Yang menggali
-                kebutuhan, menulis kode, dan mengajari admin memakai sistemnya adalah orang
-                yang sama: <strong>Rizqi Nur Andi Putra</strong>.
+                coding.in adalah perusahaan pengembang perangkat lunak berbasis di Jakarta
+                yang membangun sistem operasional untuk klinik dan perusahaan jasa:
+                asisten WhatsApp, booking online, website penghasil leads, laporan
+                otomatis, CRM, aplikasi internal, dan aplikasi mobile.
               </p>
               <p>
-                Fokusnya sempit dengan sengaja: bisnis jasa dan operasional yang order,
-                booking, dan laporannya masih berjalan lewat chat dan rekap manual. Di bisnis
-                seperti itu, sistem yang benar bukan yang paling canggih, tapi yang dipakai
-                admin setiap hari tanpa perlu diingatkan.
+                Fokus perusahaan sempit dengan sengaja: bisnis yang order, booking, dan
+                laporannya masih berjalan lewat chat dan rekap manual. Di bisnis seperti
+                itu, sistem yang benar bukan yang paling canggih, tapi yang dipakai admin
+                setiap hari tanpa perlu diingatkan.
               </p>
               <blockquote>
                 “Kalau admin harus membuka tiga aplikasi untuk satu order, sistemnya yang
@@ -332,10 +426,10 @@ export default function Home() {
               </blockquote>
             </div>
             <div className="fact-card">
-              <div className="fact"><span>Basis</span>Cengkareng, Jakarta Barat. Melayani Jabodetabek dan jarak jauh.</div>
-              <div className="fact"><span>Founder</span>Rizqi Nur Andi Putra, full-stack developer, 2+ tahun di software house dan freelance.</div>
-              <div className="fact"><span>Pendidikan</span>D3 Manajemen Informatika, Politeknik Negeri Jember. IPK 3,90, Dengan Pujian.</div>
-              <div className="fact"><span>Pengakuan</span>Juara 1 Web Apps 2023. BNSP Junior Mobile Programmer. Pemateri workshop Laravel dan React JS.</div>
+              <div className="fact"><span>Bidang usaha</span>Pengembangan perangkat lunak dan otomasi operasional perusahaan.</div>
+              <div className="fact"><span>Layanan inti</span>Asisten AI WhatsApp, booking online, website perusahaan, laporan otomatis, CRM, aplikasi internal dan mobile.</div>
+              <div className="fact"><span>Area layanan</span>Berbasis di Jakarta Barat, melayani Jabodetabek dan jarak jauh ke seluruh Indonesia.</div>
+              <div className="fact"><span>Cara kerja sama</span>Pemetaan kebutuhan, penawaran tertulis, demo yang bisa dicoba, lalu pendampingan admin sampai sistem dipakai.</div>
               <div className="fact">
                 <span>Teknologi</span>
                 <div className="chips">
@@ -353,6 +447,7 @@ export default function Home() {
           <div className="wrap">
             <p className="eyebrow">Cara kerja</p>
             <h2>Jelas di awal, bisa dicoba di tengah, tidak mengunci di akhir.</h2>
+            <div className="steps-progress" aria-hidden="true" />
             <div className="steps">
               {steps.map(([title, desc], i) => (
                 <div className="step-card" key={title}>
@@ -458,7 +553,7 @@ export default function Home() {
               <p className="eyebrow">Minta penawaran</p>
               <h2>Tidak sempat chat panjang? Isi form ini saja.</h2>
               <p className="lead">
-                Ceritakan satu proses yang paling sering bikin admin lembur. Rizqi membaca
+                Ceritakan satu proses yang paling sering bikin admin lembur. tim coding.in membaca
                 sendiri setiap kiriman dan membalas lewat WhatsApp dengan pemetaan awal.
               </p>
               <p className="form-alt">
@@ -481,7 +576,7 @@ export default function Home() {
                 <a className="btn amber" href={WA_MAIN} target="_blank" rel="noopener noreferrer">
                   Chat WhatsApp sekarang
                 </a>
-                <span>Dibalas langsung oleh Rizqi, founder coding.in — bukan bot, bukan admin bergilir.</span>
+                <span>Dibalas tim coding.in pada jam kerja, dengan konteks kebutuhan perusahaan Bapak/Ibu.</span>
               </div>
               <div className="contact-grid">
                 <div><span>WhatsApp</span><a href={WA_MAIN} target="_blank" rel="noopener noreferrer">0851-1753-1567</a></div>
@@ -500,6 +595,7 @@ export default function Home() {
         </section>
       </main>
 
+      <Motion />
       <div className="sticky-cta">
         <a href={WA_MAIN} target="_blank" rel="noopener noreferrer">
           Chat WhatsApp — 0851-1753-1567
