@@ -193,7 +193,7 @@ export default function Motion() {
             ".faq",
             ".lead-form",
             ".portfolio-head",
-            ".repo-card", ".compare-card", ".demo-shot", ".tier-card", ".calc-head", ".calc-card",
+            ".repo-card", ".compare-card", ".demo-shot", ".tier-card", ".calc-head", ".calc-card", ".product-card",
             ".form-alt",
           ].join(",")
         );
