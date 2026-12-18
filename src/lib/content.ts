@@ -17,6 +17,8 @@ export type Tier = {
   name: string;
   forWhom: string;
   price: string;
+  promoPrice: string;
+  promoNote: string;
   sub: string;
   points: string[];
   hot: boolean;
@@ -153,7 +155,9 @@ export const DEFAULT_CONTENT: SiteContent = {
     {
       name: "Klinik Kecil",
       forWhom: "Praktik mandiri dan klinik 1 cabang yang chat-nya mulai kewalahan.",
-      price: "Mulai Rp1,5 jt",
+      price: "Rp2.500.000",
+      promoPrice: "Rp1.500.000",
+      promoNote: "Promo 3 klien pertama",
       sub: "Langganan mulai Rp349 rb/bulan",
       points: ["Asisten AI WhatsApp dari data klinik", "Booking online 1 cabang", "Pengingat jadwal otomatis"],
       hot: false,
@@ -162,7 +166,9 @@ export const DEFAULT_CONTENT: SiteContent = {
     {
       name: "Klinik Berkembang",
       forWhom: "Klinik dengan admin khusus yang ingin booking, chat, dan laporan menyatu.",
-      price: "Mulai Rp2,9 jt",
+      price: "Rp3.900.000",
+      promoPrice: "Rp2.900.000",
+      promoNote: "Promo 3 klien pertama",
       sub: "Langganan mulai Rp549 rb/bulan",
       points: [
         "Semua fitur Klinik Kecil",
@@ -177,6 +183,8 @@ export const DEFAULT_CONTENT: SiteContent = {
       name: "Multi-cabang & Perusahaan",
       forWhom: "Beberapa cabang atau perusahaan jasa dengan pipeline sales yang perlu terpantau.",
       price: "Mulai Rp5 jt",
+      promoPrice: "",
+      promoNote: "",
       sub: "Langganan mulai Rp799 rb/bulan",
       points: [
         "Semua fitur Klinik Berkembang",
@@ -202,7 +210,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       name: "Paket Website Klinik + Booking + Asisten AI",
       tagline: "Seperti yang sudah berjalan untuk ADA Dental Studio, Pluit",
       desc: "Website klinik dengan booking slot real-time, asisten AI yang menjawab dari data klinik, dan dashboard admin tanpa menyentuh kode. Pasien memilih jadwal sendiri, admin melihat semuanya dari satu layar.",
-      price: "Mulai Rp2,9 jt setup · langganan mulai Rp549 rb/bulan",
+      price: "Promo setup Rp2.900.000 (normal Rp3.900.000) · langganan mulai Rp549 rb/bulan",
       badge: "Ada demo live",
       features: [
         "Booking online anti-bentrok + pengingat WhatsApp",
@@ -314,6 +322,8 @@ export function mergeContent(raw: unknown): SiteContent {
           name: str(t.name, ""),
           forWhom: str(t.forWhom, ""),
           price: str(t.price, ""),
+          promoPrice: str(t.promoPrice, ""),
+          promoNote: str(t.promoNote, ""),
           sub: str(t.sub, ""),
           points: strArr(t.points, []),
           hot: t.hot === true,

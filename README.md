@@ -38,3 +38,26 @@ pnpm dev
 
 Repo ini terhubung ke proyek Vercel `codingin`. Push ke `main` men-deploy
 production; branch lain menghasilkan preview deployment.
+
+## SEO
+
+Halaman layanan untuk pencarian (masuk sitemap.xml):
+
+- `/layanan/website-klinik` — jasa website klinik + booking + asisten AI
+- `/layanan/asisten-ai-whatsapp` — chatbot AI WhatsApp CS & sales
+- `/layanan/booking-online-klinik` — sistem booking online klinik
+- `/layanan/website-perusahaan` — jasa website perusahaan penghasil leads
+
+Metadata, canonical, Open Graph (`public/og.png` 1200×630 gaya Product SaaS
+Bersih), dan JSON-LD (Organization, WebSite, FAQPage, ItemList produk,
+Service per layanan) terpasang. `/admin` dan `/api` diblokir di robots.txt.
+
+## Analitik
+
+- **Vercel Analytics + Speed Insights** terpasang di `src/app/layout.tsx`
+  (`@vercel/analytics`, `@vercel/speed-insights`). Kalau datanya belum
+  muncul, aktifkan di dashboard Vercel: proyek `codingin` → tab
+  **Analytics** → Enable, dan tab **Speed Insights** → Enable.
+- **Google Analytics 4 (opsional):** buat properti GA4, lalu tambahkan env
+  `NEXT_PUBLIC_GA_ID` (format `G-XXXXXXXXXX`) di Vercel proyek `codingin`
+  (Production), lalu redeploy. Tanpa env itu, script GA tidak dimuat.
