@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# coding.in — Website
 
-## Getting Started
+Website resmi **coding.in**, studio perangkat lunak independen di Jakarta:
+website perusahaan, booking online, asisten AI WhatsApp, dan laporan otomatis
+untuk klinik, percetakan, katering, distributor, dan bisnis jasa.
 
-First, run the development server:
+Live: https://codingin-ten.vercel.app
+Demo produk: https://klinik-ads.vercel.app
+WhatsApp: 0851-1753-1567 · TikTok: @coding.in_
+
+## Identitas visual
+
+| Warna | Hex | Pakai |
+| --- | --- | --- |
+| Kertas | `#F6F1E7` | Latar utama |
+| Tinta Pinus | `#132019` | Teks dan judul |
+| Hijau Operasional | `#0B5A43` | Brand utama, tombol, tautan |
+| Hijau Kabut | `#DDE7DC` | Panel penekanan lembut |
+| Kuning Sinyal | `#E9A820` | Aksen tunggal, titik pada logo |
+
+Tipografi: Bricolage Grotesque (judul), Instrument Sans (teks),
+IBM Plex Mono (label), Instrument Serif italic (penekanan).
+
+## Menjalankan
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Deploy
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+Repo ini terhubung ke proyek Vercel `codingin`. Push ke `main` men-deploy
+production; branch lain menghasilkan preview deployment.
