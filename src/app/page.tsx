@@ -2,80 +2,9 @@ import LeadForm from "@/components/LeadForm";
 import Motion from "@/components/Motion";
 import SavingsCalc from "@/components/SavingsCalc";
 import ChatWidget from "@/components/ChatWidget";
+import { getContent } from "@/lib/content";
 
-const WA_NUMBER = "6285117531567";
-const waLink = (text: string) =>
-  `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
-
-const WA_MAIN = waLink(
-  "Halo coding.in, saya dari [nama perusahaan]. Proses yang paling sering bikin admin kami lembur adalah: "
-);
-
-const services = [
-  {
-    num: "01",
-    title: "Asisten AI WhatsApp untuk CS & sales",
-    desc: "Chat di luar jam kerja tetap terbalas dari katalog, harga, dan FAQ resmi bisnis Bapak/Ibu. Pertanyaan rumit diteruskan ke admin manusia lengkap dengan ringkasannya.",
-    points: ["Balas otomatis 24 jam dari data resmi", "Kualifikasi kebutuhan, budget, jadwal", "Follow-up terjadwal"],
-    fit: "Klinik, percetakan, katering, distributor, properti",
-    time: "3–7 hari setelah data siap",
-    price: "Setup Rp1,5–3,5 jt · Rp349–799 rb/bln",
-  },
-  {
-    num: "02",
-    title: "Booking online + pengingat WhatsApp",
-    desc: "Pelanggan memilih layanan, petugas, dan jam sendiri. Jadwal terkunci otomatis, admin melihat semuanya dari satu dashboard.",
-    points: ["Anti-bentrok dan reschedule mandiri", "Pengingat H-1 dan 2 jam sebelum jadwal", "Dashboard per cabang"],
-    fit: "Klinik, salon, bengkel, studio, kursus, rental",
-    time: "1–2 minggu",
-    price: "Setup Rp1,5–3 jt · Rp199–399 rb/bln/cabang",
-  },
-  {
-    num: "03",
-    title: "Website perusahaan penghasil leads",
-    desc: "Bukan brosur online. Website dibangun supaya calon klien percaya, menemukan Bapak/Ibu di Google, dan menghubungi lewat WhatsApp yang klik-nya tercatat.",
-    points: ["Profil, layanan, portofolio, form leads", "SEO lokal + Google Business Profile", "Domain atas nama perusahaan"],
-    fit: "Supplier, kontraktor, ekspedisi, konsultan, klinik",
-    time: "5–10 hari",
-    price: "Rp2,9–5,9 jt · perawatan Rp150–350 rb/bln",
-  },
-  {
-    num: "04",
-    title: "Laporan otomatis ke WhatsApp owner",
-    desc: "Penjualan, stok, dan piutang ditarik otomatis dari Excel atau Google Sheets. Ringkasannya masuk WhatsApp owner setiap pagi, tanpa rekap manual.",
-    points: ["Rekap harian dan mingguan", "Peringatan stok menipis", "Peringatan piutang jatuh tempo"],
-    fit: "Distributor, toko multi-cabang, seller e-commerce",
-    time: "1–3 minggu per alur",
-    price: "Setup Rp2–5 jt · Rp299–599 rb/bln",
-  },
-  {
-    num: "05",
-    title: "CRM pipeline sales berbasis WhatsApp",
-    desc: "Leads tidak lagi tercecer di HP masing-masing sales. Setiap prospek punya status, penanggung jawab, dan pengingat follow-up. Harga flat per perusahaan, bukan per user.",
-    points: ["Pipeline seluruh tim satu layar", "Pengingat follow-up otomatis", "Flat per perusahaan"],
-    fit: "Properti, dealer, distributor B2B, tim sales 3–20 orang",
-    time: "2–4 minggu",
-    price: "Setup Rp3–6 jt · Rp399–799 rb/bln",
-  },
-  {
-    num: "06",
-    title: "Aplikasi internal sesuai SOP",
-    desc: "Stok, invoice, absensi, approval, dan tracking order mengikuti cara kerja perusahaan Bapak/Ibu. Dibangun per modul, dibayar per tahap yang selesai.",
-    points: ["Multi-role: owner, admin, gudang, sales", "Ekspor Excel, laporan per cabang", "Ruang lingkup tertulis di awal"],
-    fit: "Perusahaan 20–200 karyawan, multi-cabang",
-    time: "3–8 minggu bertahap",
-    price: "Mulai Rp5 jt per modul",
-  },
-  {
-    num: "07",
-    title: "Aplikasi mobile Android",
-    desc: "Untuk tim lapangan yang laporannya masih manual: kunjungan sales, absensi GPS dan foto, order katalog. Terhubung ke backend yang sama dengan sistem web.",
-    points: ["Flutter, satu basis kode", "Terhubung sistem web", "MVP bertahap per fitur"],
-    fit: "Distributor, jasa servis, logistik",
-    time: "4–8 minggu untuk MVP",
-    price: "Mulai Rp10 jt · perawatan Rp500 rb–1 jt/bln",
-  },
-];
+export const dynamic = "force-dynamic";
 
 const portfolio = [
   {
@@ -131,43 +60,6 @@ const portfolio = [
   },
 ];
 
-const prices = [
-  ["Asisten AI WhatsApp", "Termasuk basis pengetahuan dan pelatihan admin", "Rp1,5–3,5 juta", "Rp349–799 ribu/bln"],
-  ["Booking online + pengingat WA", "Termasuk website booking bermerek perusahaan", "Rp1,5–3 juta", "Rp199–399 ribu/bln/cabang"],
-  ["Website perusahaan", "Profil, layanan, portofolio, form leads, SEO lokal", "Rp2,9–5,9 juta", "Perawatan Rp150–350 ribu/bln"],
-  ["Laporan otomatis ke WA owner", "Per alur laporan dari Excel/Google Sheets", "Rp2–5 juta", "Rp299–599 ribu/bln"],
-  ["CRM pipeline sales", "Flat per perusahaan, bukan per user", "Rp3–6 juta", "Rp399–799 ribu/bln"],
-  ["Aplikasi internal", "Per modul, dibayar per tahap selesai", "Mulai Rp5 juta", "Perawatan sesuai modul"],
-  ["Aplikasi mobile Android (MVP)", "Terhubung backend web yang sama", "Mulai Rp10 juta", "Rp500 ribu–1 juta/bln"],
-];
-
-const faqs = [
-  {
-    q: "WhatsApp-nya resmi atau tidak? Nomor saya aman?",
-    a: "Untuk nomor utama perusahaan, coding.in memasang jalur resmi WhatsApp Business Platform dari Meta. Ada biaya per pesan dari Meta dan itu ditunjukkan apa adanya. Jalur tidak resmi lebih murah, tapi nomor bisa diblokir permanen, jadi tidak dipasang di nomor utama klien dan risikonya selalu disampaikan tertulis.",
-  },
-  {
-    q: "AI-nya bisa mengarang harga atau janji ke pelanggan?",
-    a: "Tidak, selama datanya benar. Asisten AI hanya menjawab dari katalog, harga, dan FAQ yang Bapak/Ibu setujui. Harga yang tidak ada di data tidak dikarang; pertanyaan di luar itu diteruskan ke admin manusia.",
-  },
-  {
-    q: "Domain, akun, dan data milik siapa?",
-    a: "Milik perusahaan Bapak/Ibu. Domain, akun layanan, dan data didaftarkan atas nama perusahaan, bukan coding.in. Kalau berhenti berlangganan perawatan, asetnya tetap di tangan Bapak/Ibu.",
-  },
-  {
-    q: "Harus langsung ambil paket besar?",
-    a: "Tidak. Sebagian besar kebutuhan cukup dimulai dari satu layanan, biasanya asisten WhatsApp atau booking online, lalu ditambah setelah yang pertama terbukti menghemat waktu admin.",
-  },
-  {
-    q: "Data katalog dan harga saya belum rapi. Bagaimana?",
-    a: "Itu normal dan menyusunnya bagian dari pekerjaan coding.in. Cukup sediakan daftar layanan dan harga yang berlaku, formatnya bebas. Basis pengetahuan AI disusun dari situ dan Bapak/Ibu menyetujui isinya sebelum live.",
-  },
-  {
-    q: "Berapa lama sampai bisa dipakai?",
-    a: "Asisten WhatsApp 3–7 hari setelah data katalog siap, booking online 1–2 minggu, website perusahaan 5–10 hari. Aplikasi internal dan mobile dibangun bertahap per modul.",
-  },
-];
-
 const steps = [
   ["Ngobrol soal masalahnya", "Apa yang paling sering bikin admin lembur, order hilang, atau pelanggan tidak terbalas? Dari situ ditentukan satu masalah pertama."],
   ["Ruang lingkup tertulis", "Fitur, harga, waktu, dan yang tidak termasuk, ditulis sebelum mulai. Tambahan dibahas sebagai tahap berikutnya, bukan tagihan kejutan."],
@@ -176,11 +68,24 @@ const steps = [
   ["Serah terima & perawatan", "Domain, akun, dan data atas nama perusahaan. Perawatan bulanan tersedia tanpa kewajiban berlangganan selamanya."],
 ];
 
-export default function Home() {
+export default async function Home() {
+  const content = await getContent();
+  const { hero, contact, services, products, tiers, prices, faqs } = content;
+  const visibleProducts = products.filter((p) => p.visible && p.name.trim());
+  const waLink = (text: string) =>
+    `https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(text)}`;
+  const WA_MAIN = waLink(
+    "Halo coding.in, saya dari [nama perusahaan]. Proses yang paling sering bikin admin kami lembur adalah: "
+  );
+  const tiktokHandle = contact.tiktok.startsWith("@") ? contact.tiktok : `@${contact.tiktok}`;
+
   return (
     <>
       <a className="skip" href="#layanan">Lewati ke layanan</a>
       <div className="scroll-progress" aria-hidden="true" />
+      {content.announcement ? (
+        <div className="announce">{content.announcement}</div>
+      ) : null}
 
       <header>
         <div className="wrap header-in">
@@ -189,6 +94,7 @@ export default function Home() {
           </a>
           <nav className="main" aria-label="Navigasi utama">
             <a href="#layanan">Layanan</a>
+            {visibleProducts.length ? <a href="#produk">Produk</a> : null}
             <a href="#bukti">Bukti kerja</a>
             <a href="#cara-kerja">Cara kerja</a>
             <a href="#harga">Harga</a>
@@ -206,16 +112,13 @@ export default function Home() {
           <div className="hero-bg" aria-hidden="true"><span className="orbit orbit-a" /><span className="orbit orbit-b" /></div>
           <div className="wrap hero-grid">
             <div>
-              <span className="pill"><span className="pulse" /> Demo klinik bisa dicoba sekarang</span>
+              <span className="pill"><span className="pulse" /> {hero.badge}</span>
               <h1>
-                <span className="line"><span className="line-inner">Operasional bisnis rapi,</span></span>
-                <span className="line"><span className="line-inner">tanpa admin</span></span>
-                <span className="line"><span className="line-inner">kerja dua kali.</span></span>
+                {hero.titleLines.map((line) => (
+                  <span className="line" key={line}><span className="line-inner">{line}</span></span>
+                ))}
               </h1>
-              <p className="hero-sub">
-                coding.in membangun asisten WhatsApp, booking online, website, dan laporan
-                otomatis untuk klinik dan perusahaan jasa yang operasionalnya masih manual.
-              </p>
+              <p className="hero-sub">{hero.sub}</p>
               <div className="hero-cta">
                 <a className="btn" href={WA_MAIN} target="_blank" rel="noopener noreferrer">
                   Minta pemetaan kebutuhan
@@ -225,8 +128,7 @@ export default function Home() {
                 </a>
               </div>
               <p className="hero-note">
-                <strong>Satu pintu untuk sistem operasional perusahaan.</strong> Harga dan ruang lingkup
-                tertulis di awal, demo bisa dicoba sebelum pelunasan.
+                <strong>{hero.noteStrong}</strong> {hero.note}
               </p>
             </div>
 
@@ -332,6 +234,54 @@ export default function Home() {
           </div>
         </section>
 
+{/* PRODUK */}
+        {visibleProducts.length ? (
+          <section className="block" id="produk">
+            <div className="wrap">
+              <p className="eyebrow">Produk</p>
+              <h2>Paket siap pasang, ruang lingkupnya jelas.</h2>
+              <p className="lead">
+                Produk yang sudah terbukti bentuknya. Harga titik awal untuk ruang
+                lingkup standar, finalnya tertulis sebelum mulai.
+              </p>
+              <div className="product-grid">
+                {visibleProducts.map((prod) => (
+                  <article className="product-card" key={prod.name}>
+                    {prod.imageUrl ? (
+                      <div className="product-img">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={prod.imageUrl} alt={prod.name} loading="lazy" />
+                      </div>
+                    ) : null}
+                    <div className="product-body">
+                      {prod.badge ? <span className="product-badge">{prod.badge}</span> : null}
+                      <h3>{prod.name}</h3>
+                      {prod.tagline ? <p className="product-tagline">{prod.tagline}</p> : null}
+                      <p>{prod.desc}</p>
+                      {prod.features.length ? (
+                        <ul>
+                          {prod.features.map((f) => <li key={f}>{f}</li>)}
+                        </ul>
+                      ) : null}
+                      <div className="product-foot">
+                        <strong>{prod.price}</strong>
+                        <a
+                          className="btn"
+                          href={prod.ctaUrl || WA_MAIN}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {prod.ctaText || "Minta penawaran"}
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : null}
+
         {/* PERBANDINGAN + KALKULATOR */}
         <section className="block" id="perbandingan">
           <div className="wrap">
@@ -399,7 +349,7 @@ export default function Home() {
                   <p>
                     coding.in tidak mencantumkan kutipan klien yang tidak bisa diverifikasi.
                     Buktinya demo yang bisa dibuka, portofolio repo di bawah, dan kanal perusahaan di TikTok{" "}
-                    <b>@coding.in_</b> dan GitHub <b>Thecaracter</b>.
+                    <b>{tiktokHandle}</b> dan GitHub <b>{contact.github}</b>.
                   </p>
                 </div>
               </div>
@@ -417,7 +367,7 @@ export default function Home() {
                 <p className="eyebrow">Portofolio GitHub</p>
                 <h3>Repo pilihan yang bisa Bapak/Ibu buka sendiri.</h3>
               </div>
-              <a className="btn ghost" href="https://github.com/Thecaracter" target="_blank" rel="noopener noreferrer">
+              <a className="btn ghost" href={`https://github.com/${contact.github}`} target="_blank" rel="noopener noreferrer">
                 Semua repo di GitHub
               </a>
             </div>
@@ -537,45 +487,19 @@ export default function Home() {
               kebutuhan dipetakan dan tidak berubah di tengah pengerjaan.
             </p>
             <div className="tier-grid">
-              <div className="tier-card">
-                <p className="tier-name">Klinik Kecil</p>
-                <p className="tier-for">Praktik mandiri dan klinik 1 cabang yang chat-nya mulai kewalahan.</p>
-                <p className="tier-price">Mulai Rp1,5 jt<span>setup</span></p>
-                <p className="tier-sub">Langganan mulai Rp349 rb/bulan</p>
-                <ul>
-                  <li>Asisten AI WhatsApp dari data klinik</li>
-                  <li>Booking online 1 cabang</li>
-                  <li>Pengingat jadwal otomatis</li>
-                </ul>
-                <a className="btn ghost" href="#mulai">Minta penawaran</a>
-              </div>
-              <div className="tier-card tier-hot">
-                <span className="tier-badge">Paling dipilih</span>
-                <p className="tier-name">Klinik Berkembang</p>
-                <p className="tier-for">Klinik dengan admin khusus yang ingin booking, chat, dan laporan menyatu.</p>
-                <p className="tier-price">Mulai Rp2,9 jt<span>setup</span></p>
-                <p className="tier-sub">Langganan mulai Rp549 rb/bulan</p>
-                <ul>
-                  <li>Semua fitur Klinik Kecil</li>
-                  <li>Website klinik penghasil leads</li>
-                  <li>Laporan harian ke WhatsApp owner</li>
-                  <li>Dashboard admin tanpa sentuh kode</li>
-                </ul>
-                <a className="btn" href="#mulai">Minta penawaran</a>
-              </div>
-              <div className="tier-card">
-                <p className="tier-name">Multi-cabang &amp; Perusahaan</p>
-                <p className="tier-for">Beberapa cabang atau perusahaan jasa dengan pipeline sales yang perlu terpantau.</p>
-                <p className="tier-price">Mulai Rp5 jt<span>setup</span></p>
-                <p className="tier-sub">Langganan mulai Rp799 rb/bulan</p>
-                <ul>
-                  <li>Semua fitur Klinik Berkembang</li>
-                  <li>CRM pipeline berbasis WhatsApp</li>
-                  <li>Aplikasi internal sesuai SOP</li>
-                  <li>Pendampingan admin tiap cabang</li>
-                </ul>
-                <a className="btn ghost" href="#mulai">Minta penawaran</a>
-              </div>
+              {tiers.map((tier) => (
+                <div className={tier.hot ? "tier-card tier-hot" : "tier-card"} key={tier.name}>
+                  {tier.badge ? <span className="tier-badge">{tier.badge}</span> : null}
+                  <p className="tier-name">{tier.name}</p>
+                  <p className="tier-for">{tier.forWhom}</p>
+                  <p className="tier-price">{tier.price}<span>setup</span></p>
+                  <p className="tier-sub">{tier.sub}</p>
+                  <ul>
+                    {tier.points.map((pt) => <li key={pt}>{pt}</li>)}
+                  </ul>
+                  <a className={tier.hot ? "btn" : "btn ghost"} href="#mulai">Minta penawaran</a>
+                </div>
+              ))}
             </div>
             <p className="tier-note">Paket di atas titik awal untuk ruang lingkup standar. Rincian per layanan ada di tabel berikut.</p>
             <div className="price-card">
@@ -585,11 +509,11 @@ export default function Home() {
                     <tr><th>Layanan</th><th>Setup / proyek</th><th className="r">Langganan</th></tr>
                   </thead>
                   <tbody>
-                    {prices.map(([name, sub, setup, subsc]) => (
-                      <tr key={name}>
-                        <td><strong>{name}</strong><span className="sub">{sub}</span></td>
-                        <td>{setup}</td>
-                        <td className="r">{subsc}</td>
+                    {prices.map((row) => (
+                      <tr key={row.name}>
+                        <td><strong>{row.name}</strong><span className="sub">{row.sub}</span></td>
+                        <td>{row.setup}</td>
+                        <td className="r">{row.subscription}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -644,7 +568,7 @@ export default function Home() {
               </p>
               <p className="form-alt">
                 Lebih suka langsung chat?{" "}
-                <a href={WA_MAIN} target="_blank" rel="noopener noreferrer">WhatsApp 0851-1753-1567</a>.
+                <a href={WA_MAIN} target="_blank" rel="noopener noreferrer">WhatsApp {contact.whatsappDisplay}</a>.
                 Dua-duanya sampai ke orang yang sama.
               </p>
             </div>
@@ -665,10 +589,10 @@ export default function Home() {
                 <span>Dibalas tim coding.in pada jam kerja, dengan konteks kebutuhan perusahaan Bapak/Ibu.</span>
               </div>
               <div className="contact-grid">
-                <div><span>WhatsApp</span><a href={WA_MAIN} target="_blank" rel="noopener noreferrer">0851-1753-1567</a></div>
-                <div><span>Email</span><a href="mailto:rizqinurandiputra1@gmail.com">rizqinurandiputra1@gmail.com</a></div>
-                <div><span>TikTok</span><a href="https://www.tiktok.com/@coding.in_" target="_blank" rel="noopener noreferrer">@coding.in_</a></div>
-                <div><span>GitHub</span><a href="https://github.com/Thecaracter" target="_blank" rel="noopener noreferrer">github.com/Thecaracter</a></div>
+                <div><span>WhatsApp</span><a href={WA_MAIN} target="_blank" rel="noopener noreferrer">{contact.whatsappDisplay}</a></div>
+                <div><span>Email</span><a href={`mailto:${contact.email}`}>{contact.email}</a></div>
+                <div><span>TikTok</span><a href={`https://www.tiktok.com/${tiktokHandle}`} target="_blank" rel="noopener noreferrer">{tiktokHandle}</a></div>
+                <div><span>GitHub</span><a href={`https://github.com/${contact.github}`} target="_blank" rel="noopener noreferrer">github.com/Thecaracter</a></div>
                 <div><span>Demo live</span><a href="https://klinik-ads.vercel.app" target="_blank" rel="noopener noreferrer">klinik-ads.vercel.app</a></div>
                 <div><span>Basis</span>Cengkareng, Jakarta Barat · Jabodetabek dan jarak jauh</div>
               </div>
@@ -685,7 +609,7 @@ export default function Home() {
         <ChatWidget />
       <div className="sticky-cta">
         <a href={WA_MAIN} target="_blank" rel="noopener noreferrer">
-          Chat WhatsApp — 0851-1753-1567
+          Chat WhatsApp — {contact.whatsappDisplay}
         </a>
       </div>
     </>

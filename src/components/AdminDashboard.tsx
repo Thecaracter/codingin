@@ -1,0 +1,1095 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import type {
+  Faq,
+  PriceRow,
+  Product,
+  Service,
+  SiteContent,
+  Tier,
+} from "@/lib/content";
+
+type Lead = {
+  id: string;
+  created_at: string;
+  name: string;
+  company: string | null;
+  whatsapp: string;
+  need: string;
+  story: string;
+  source: string;
+  status: string;
+};
+
+const TABS = [
+  "Ringkasan",
+  "Konten",
+  "Layanan",
+  "Produk",
+  "Paket & Harga",
+  "FAQ",
+  "Leads",
+  "AI Penulis",
+] as const;
+type Tab = (typeof TABS)[number];
+
+const LEAD_STATUSES = ["baru", "dihubungi", "penawaran", "deal", "batal"];
+
+async function api(path: string, init?: RequestInit) {
+  const res = await fetch(path, {
+    ...init,
+    headers: { "Content-Type": "application/json", ...(init?.headers || {}) },
+  });
+  const data = await res.json().catch(() => ({}));
+  return { status: res.status, data };
+}
+
+function Field({
+  label,
+  value,
+  onChange,
+  textarea,
+  rows,
+  hint,
+  type,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  textarea?: boolean;
+  rows?: number;
+  hint?: string;
+  type?: string;
+}) {
+  return (
+    <label className="admin-field">
+      <span>{label}</span>
+      {textarea ? (
+        <textarea
+          value={value}
+          rows={rows || 3}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      ) : (
+        <input type={type || "text"} value={value} onChange={(e) => onChange(e.target.value)} />
+      )}
+      {hint ? <small>{hint}</small> : null}
+    </label>
+  );
+}
+
+function move<T>(arr: T[], i: number, dir: -1 | 1): T[] {
+  const j = i + dir;
+  if (j < 0 || j >= arr.length) return arr;
+  const next = [...arr];
+  [next[i], next[j]] = [next[j], next[i]];
+  return next;
+}
+
+export default function AdminDashboard() {
+  const [auth, setAuth] = useState<"loading" | "in" | "out" | "unconfigured">(
+    "loading"
+  );
+  const [password, setPassword] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [tab, setTab] = useState<Tab>("Ringkasan");
+  const [content, setContent] = useState<SiteContent | null>(null);
+  const [leads, setLeads] = useState<Lead[] | null>(null);
+  const [toast, setToast] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [aiResult, setAiResult] = useState("");
+  const [aiMode, setAiMode] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
+
+  const flash = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast(""), 4200);
+  };
+
+  const loadAll = useCallback(async () => {
+    const [c, l] = await Promise.all([
+      api("/api/admin/content"),
+      api("/api/admin/leads"),
+    ]);
+    if (c.status === 200) setContent(c.data.content as SiteContent);
+    if (l.status === 200) setLeads(l.data.leads as Lead[]);
+    else setLeads([]);
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      const { status, data } = await api("/api/admin/me");
+      if (status === 503) setAuth("unconfigured");
+      else if (data.ok) {
+        setAuth("in");
+        loadAll();
+      } else setAuth("out");
+    })();
+  }, [loadAll]);
+
+  const login = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError("");
+    const { status, data } = await api("/api/admin/login", {
+      method: "POST",
+      body: JSON.stringify({ password }),
+    });
+    if (status === 200) {
+      setAuth("in");
+      setPassword("");
+      loadAll();
+    } else {
+      setLoginError(data.error || "Gagal masuk. Coba lagi.");
+    }
+  };
+
+  const logout = async () => {
+    await api("/api/admin/logout", { method: "POST" });
+    setAuth("out");
+    setContent(null);
+    setLeads(null);
+  };
+
+  const save = async () => {
+    if (!content) return;
+    setSaving(true);
+    const { status, data } = await api("/api/admin/content", {
+      method: "PUT",
+      body: JSON.stringify({ content }),
+    });
+    setSaving(false);
+    if (status === 200) {
+      setContent(data.content as SiteContent);
+      flash("Tersimpan. Website langsung memakai konten terbaru.");
+    } else {
+      flash(data.error || "Gagal menyimpan. Coba lagi.");
+    }
+  };
+
+  const askAi = async (
+    prompt: string,
+    context: string
+  ): Promise<string | null> => {
+    const { status, data } = await api("/api/admin/ai", {
+      method: "POST",
+      body: JSON.stringify({ prompt, context }),
+    });
+    if (status !== 200) {
+      flash(data.error || "AI penulis gagal. Coba lagi.");
+      return null;
+    }
+    setAiMode(data.mode || "");
+    return data.text as string;
+  };
+
+  const setLeadStatus = async (id: string, status: string) => {
+    setLeads((prev) =>
+      prev ? prev.map((l) => (l.id === id ? { ...l, status } : l)) : prev
+    );
+    const res = await api("/api/admin/leads", {
+      method: "PATCH",
+      body: JSON.stringify({ id, status }),
+    });
+    if (res.status !== 200) flash(res.data.error || "Gagal mengubah status lead.");
+    else flash("Status lead diperbarui.");
+  };
+
+  if (auth === "loading") {
+    return (
+      <div className="admin-shell">
+        <div className="admin-login-card">
+          <p className="admin-muted">Memuat dashboard…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (auth === "unconfigured") {
+    return (
+      <div className="admin-shell">
+        <div className="admin-login-card">
+          <p className="admin-wordmark">
+            coding<span className="dot">.</span>in
+          </p>
+          <h1>Dashboard belum dikonfigurasi</h1>
+          <p className="admin-muted">
+            ADMIN_PASSWORD belum dipasang di server. Pasang env itu di Vercel
+            (proyek codingin), lalu muat ulang halaman ini.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (auth === "out") {
+    return (
+      <div className="admin-shell">
+        <form className="admin-login-card" onSubmit={login}>
+          <p className="admin-wordmark">
+            coding<span className="dot">.</span>in
+          </p>
+          <h1>Dashboard Admin</h1>
+          <p className="admin-muted">
+            Edit konten website, tambah produk, dan pantau leads dari sini.
+          </p>
+          <Field
+            type="password"
+            label="Password admin"
+            value={password}
+            onChange={setPassword}
+          />
+          {loginError ? <p className="admin-error">{loginError}</p> : null}
+          <button className="admin-btn" type="submit">
+            Masuk
+          </button>
+          <a className="admin-back" href="/">
+            Kembali ke website
+          </a>
+        </form>
+      </div>
+    );
+  }
+
+  const newLeads = leads?.filter((l) => l.status === "baru").length ?? 0;
+
+  return (
+    <div className="admin-shell admin-wide">
+      <header className="admin-head">
+        <div>
+          <p className="admin-wordmark">
+            coding<span className="dot">.</span>in
+          </p>
+          <h1>Dashboard Admin</h1>
+        </div>
+        <div className="admin-head-actions">
+          <a className="admin-btn ghost" href="/" target="_blank" rel="noreferrer">
+            Lihat website
+          </a>
+          <button className="admin-btn ghost" onClick={logout}>
+            Keluar
+          </button>
+        </div>
+      </header>
+
+      <nav className="admin-tabs" aria-label="Menu dashboard">
+        {TABS.map((t) => (
+          <button
+            key={t}
+            className={tab === t ? "admin-tab on" : "admin-tab"}
+            onClick={() => setTab(t)}
+          >
+            {t}
+            {t === "Leads" && newLeads ? (
+              <span className="admin-count">{newLeads}</span>
+            ) : null}
+          </button>
+        ))}
+      </nav>
+
+      {toast ? (
+        <div className="admin-toast" role="status">
+          {toast}
+        </div>
+      ) : null}
+
+      {!content && tab !== "Leads" && tab !== "AI Penulis" ? (
+        <div className="admin-card">
+          <p className="admin-muted">Memuat konten…</p>
+        </div>
+      ) : null}
+
+      {tab === "Ringkasan" && content ? (
+        <section className="admin-grid">
+          <div className="admin-card">
+            <span className="admin-stat-label">Leads baru</span>
+            <strong className="admin-stat">{newLeads}</strong>
+            <p className="admin-muted">Belum dihubungi. Buka tab Leads untuk menindaklanjuti.</p>
+          </div>
+          <div className="admin-card">
+            <span className="admin-stat-label">Total leads</span>
+            <strong className="admin-stat">{leads?.length ?? 0}</strong>
+            <p className="admin-muted">Dari form website, 100 terbaru.</p>
+          </div>
+          <div className="admin-card">
+            <span className="admin-stat-label">Produk tampil</span>
+            <strong className="admin-stat">
+              {content.products.filter((p) => p.visible).length}
+            </strong>
+            <p className="admin-muted">
+              Dari {content.products.length} produk. Tambah atau sembunyikan di tab Produk.
+            </p>
+          </div>
+          <div className="admin-card">
+            <span className="admin-stat-label">Jalan pintas</span>
+            <div className="admin-links">
+              <button onClick={() => setTab("Produk")}>Tambah produk</button>
+              <button onClick={() => setTab("Konten")}>Edit hero & kontak</button>
+              <button onClick={() => setTab("AI Penulis")}>Tulis deskripsi dengan AI</button>
+              <a href="https://klinik-ads.vercel.app" target="_blank" rel="noreferrer">
+                Buka demo klinik
+              </a>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {tab === "Konten" && content ? (
+        <section className="admin-card">
+          <h2>Hero & pengumuman</h2>
+          <Field
+            label="Pengumuman (kosongkan bila tidak ada)"
+            value={content.announcement}
+            onChange={(v) => setContent({ ...content, announcement: v })}
+            hint="Tampil sebagai strip di paling atas website."
+          />
+          <Field
+            label="Badge hero"
+            value={content.hero.badge}
+            onChange={(v) =>
+              setContent({ ...content, hero: { ...content.hero, badge: v } })
+            }
+          />
+          <Field
+            label="Judul hero (satu baris per baris)"
+            textarea
+            rows={3}
+            value={content.hero.titleLines.join("\n")}
+            onChange={(v) =>
+              setContent({
+                ...content,
+                hero: {
+                  ...content.hero,
+                  titleLines: v.split("\n").filter((x) => x.trim()),
+                },
+              })
+            }
+          />
+          <Field
+            label="Subjudul hero"
+            textarea
+            value={content.hero.sub}
+            onChange={(v) =>
+              setContent({ ...content, hero: { ...content.hero, sub: v } })
+            }
+          />
+          <Field
+            label="Catatan hero (bagian tebal)"
+            value={content.hero.noteStrong}
+            onChange={(v) =>
+              setContent({ ...content, hero: { ...content.hero, noteStrong: v } })
+            }
+          />
+          <Field
+            label="Catatan hero (lanjutan)"
+            value={content.hero.note}
+            onChange={(v) =>
+              setContent({ ...content, hero: { ...content.hero, note: v } })
+            }
+          />
+          <h2>Kontak perusahaan</h2>
+          <div className="admin-cols">
+            <Field
+              label="WhatsApp (tampil)"
+              value={content.contact.whatsappDisplay}
+              onChange={(v) =>
+                setContent({
+                  ...content,
+                  contact: { ...content.contact, whatsappDisplay: v },
+                })
+              }
+            />
+            <Field
+              label="WhatsApp (nomor link, format 62…)"
+              value={content.contact.whatsappNumber}
+              onChange={(v) =>
+                setContent({
+                  ...content,
+                  contact: { ...content.contact, whatsappNumber: v },
+                })
+              }
+            />
+            <Field
+              label="Email"
+              value={content.contact.email}
+              onChange={(v) =>
+                setContent({
+                  ...content,
+                  contact: { ...content.contact, email: v },
+                })
+              }
+            />
+            <Field
+              label="TikTok"
+              value={content.contact.tiktok}
+              onChange={(v) =>
+                setContent({
+                  ...content,
+                  contact: { ...content.contact, tiktok: v },
+                })
+              }
+            />
+            <Field
+              label="GitHub (username)"
+              value={content.contact.github}
+              onChange={(v) =>
+                setContent({
+                  ...content,
+                  contact: { ...content.contact, github: v },
+                })
+              }
+            />
+          </div>
+          <SaveBar saving={saving} onSave={save} />
+        </section>
+      ) : null}
+
+      {tab === "Layanan" && content ? (
+        <section>
+          {content.services.map((svc, i) => (
+            <div className="admin-card" key={i}>
+              <div className="admin-item-head">
+                <strong>
+                  {svc.num} · {svc.title || "Layanan baru"}
+                </strong>
+                <ItemTools
+                  onUp={() =>
+                    setContent({ ...content, services: move(content.services, i, -1) })
+                  }
+                  onDown={() =>
+                    setContent({ ...content, services: move(content.services, i, 1) })
+                  }
+                  onRemove={() =>
+                    setContent({
+                      ...content,
+                      services: content.services.filter((_, j) => j !== i),
+                    })
+                  }
+                />
+              </div>
+              <ServiceEditor
+                svc={svc}
+                onChange={(next) =>
+                  setContent({
+                    ...content,
+                    services: content.services.map((s, j) => (j === i ? next : s)),
+                  })
+                }
+                onAi={async () => {
+                  const text = await askAi(
+                    `Tulis deskripsi layanan "${svc.title}" untuk website coding.in. Cocok untuk: ${svc.fit}.`,
+                    svc.title
+                  );
+                  if (text)
+                    setContent((prev) =>
+                      prev
+                        ? {
+                            ...prev,
+                            services: prev.services.map((s, j) =>
+                              j === i ? { ...s, desc: text } : s
+                            ),
+                          }
+                        : prev
+                    );
+                }}
+              />
+            </div>
+          ))}
+          <button
+            className="admin-btn ghost"
+            onClick={() =>
+              setContent({
+                ...content,
+                services: [
+                  ...content.services,
+                  {
+                    num: String(content.services.length + 1).padStart(2, "0"),
+                    title: "",
+                    desc: "",
+                    points: [],
+                    fit: "",
+                    time: "",
+                    price: "",
+                  },
+                ],
+              })
+            }
+          >
+            + Tambah layanan
+          </button>
+          <SaveBar saving={saving} onSave={save} />
+        </section>
+      ) : null}
+
+      {tab === "Produk" && content ? (
+        <section>
+          <p className="admin-muted admin-intro">
+            Produk yang dicentang tampil muncul di section Produk website.
+            Sembunyikan tanpa menghapus dengan melepas centangnya.
+          </p>
+          {content.products.map((prod, i) => (
+            <div className="admin-card" key={i}>
+              <div className="admin-item-head">
+                <strong>{prod.name || "Produk baru"}</strong>
+                <label className="admin-check">
+                  <input
+                    type="checkbox"
+                    checked={prod.visible}
+                    onChange={(e) =>
+                      setContent({
+                        ...content,
+                        products: content.products.map((p, j) =>
+                          j === i ? { ...p, visible: e.target.checked } : p
+                        ),
+                      })
+                    }
+                  />
+                  Tampil di website
+                </label>
+                <ItemTools
+                  onUp={() =>
+                    setContent({ ...content, products: move(content.products, i, -1) })
+                  }
+                  onDown={() =>
+                    setContent({ ...content, products: move(content.products, i, 1) })
+                  }
+                  onRemove={() =>
+                    setContent({
+                      ...content,
+                      products: content.products.filter((_, j) => j !== i),
+                    })
+                  }
+                />
+              </div>
+              <ProductEditor
+                prod={prod}
+                onChange={(next) =>
+                  setContent({
+                    ...content,
+                    products: content.products.map((p, j) => (j === i ? next : p)),
+                  })
+                }
+                onAi={async () => {
+                  const text = await askAi(
+                    `Tulis deskripsi produk "${prod.name}" (${prod.tagline}) untuk website coding.in. Fitur: ${prod.features.join(", ")}.`,
+                    prod.name
+                  );
+                  if (text)
+                    setContent((prev) =>
+                      prev
+                        ? {
+                            ...prev,
+                            products: prev.products.map((p, j) =>
+                              j === i ? { ...p, desc: text } : p
+                            ),
+                          }
+                        : prev
+                    );
+                }}
+              />
+            </div>
+          ))}
+          <button
+            className="admin-btn ghost"
+            onClick={() =>
+              setContent({
+                ...content,
+                products: [
+                  ...content.products,
+                  {
+                    name: "",
+                    tagline: "",
+                    desc: "",
+                    price: "",
+                    badge: "",
+                    features: [],
+                    ctaText: "Minta penawaran",
+                    ctaUrl: "",
+                    imageUrl: "",
+                    visible: true,
+                  },
+                ],
+              })
+            }
+          >
+            + Tambah produk
+          </button>
+          <SaveBar saving={saving} onSave={save} />
+        </section>
+      ) : null}
+
+      {tab === "Paket & Harga" && content ? (
+        <section>
+          <h2 className="admin-section-title">Paket segmen</h2>
+          {content.tiers.map((tier, i) => (
+            <div className="admin-card" key={i}>
+              <div className="admin-item-head">
+                <strong>{tier.name || "Paket baru"}</strong>
+                <label className="admin-check">
+                  <input
+                    type="checkbox"
+                    checked={tier.hot}
+                    onChange={(e) =>
+                      setContent({
+                        ...content,
+                        tiers: content.tiers.map((t, j) =>
+                          j === i ? { ...t, hot: e.target.checked } : t
+                        ),
+                      })
+                    }
+                  />
+                  Ditonjolkan (hijau tua)
+                </label>
+                <ItemTools
+                  onUp={() =>
+                    setContent({ ...content, tiers: move(content.tiers, i, -1) })
+                  }
+                  onDown={() =>
+                    setContent({ ...content, tiers: move(content.tiers, i, 1) })
+                  }
+                  onRemove={() =>
+                    setContent({
+                      ...content,
+                      tiers: content.tiers.filter((_, j) => j !== i),
+                    })
+                  }
+                />
+              </div>
+              <TierEditor
+                tier={tier}
+                onChange={(next) =>
+                  setContent({
+                    ...content,
+                    tiers: content.tiers.map((t, j) => (j === i ? next : t)),
+                  })
+                }
+              />
+            </div>
+          ))}
+          <button
+            className="admin-btn ghost"
+            onClick={() =>
+              setContent({
+                ...content,
+                tiers: [
+                  ...content.tiers,
+                  { name: "", forWhom: "", price: "", sub: "", points: [], hot: false, badge: "" },
+                ],
+              })
+            }
+          >
+            + Tambah paket
+          </button>
+
+          <h2 className="admin-section-title">Tabel harga per layanan</h2>
+          {content.prices.map((row, i) => (
+            <div className="admin-card" key={i}>
+              <div className="admin-item-head">
+                <strong>{row.name || "Baris baru"}</strong>
+                <ItemTools
+                  onUp={() =>
+                    setContent({ ...content, prices: move(content.prices, i, -1) })
+                  }
+                  onDown={() =>
+                    setContent({ ...content, prices: move(content.prices, i, 1) })
+                  }
+                  onRemove={() =>
+                    setContent({
+                      ...content,
+                      prices: content.prices.filter((_, j) => j !== i),
+                    })
+                  }
+                />
+              </div>
+              <PriceEditor
+                row={row}
+                onChange={(next) =>
+                  setContent({
+                    ...content,
+                    prices: content.prices.map((p, j) => (j === i ? next : p)),
+                  })
+                }
+              />
+            </div>
+          ))}
+          <button
+            className="admin-btn ghost"
+            onClick={() =>
+              setContent({
+                ...content,
+                prices: [
+                  ...content.prices,
+                  { name: "", sub: "", setup: "", subscription: "" },
+                ],
+              })
+            }
+          >
+            + Tambah baris harga
+          </button>
+          <SaveBar saving={saving} onSave={save} />
+        </section>
+      ) : null}
+
+      {tab === "FAQ" && content ? (
+        <section>
+          {content.faqs.map((faq, i) => (
+            <div className="admin-card" key={i}>
+              <div className="admin-item-head">
+                <strong>{faq.q || "Pertanyaan baru"}</strong>
+                <ItemTools
+                  onUp={() =>
+                    setContent({ ...content, faqs: move(content.faqs, i, -1) })
+                  }
+                  onDown={() =>
+                    setContent({ ...content, faqs: move(content.faqs, i, 1) })
+                  }
+                  onRemove={() =>
+                    setContent({
+                      ...content,
+                      faqs: content.faqs.filter((_, j) => j !== i),
+                    })
+                  }
+                />
+              </div>
+              <FaqEditor
+                faq={faq}
+                onChange={(next) =>
+                  setContent({
+                    ...content,
+                    faqs: content.faqs.map((f, j) => (j === i ? next : f)),
+                  })
+                }
+              />
+            </div>
+          ))}
+          <button
+            className="admin-btn ghost"
+            onClick={() =>
+              setContent({ ...content, faqs: [...content.faqs, { q: "", a: "" }] })
+            }
+          >
+            + Tambah pertanyaan
+          </button>
+          <SaveBar saving={saving} onSave={save} />
+        </section>
+      ) : null}
+
+      {tab === "Leads" ? (
+        <section>
+          {leads === null ? (
+            <div className="admin-card">
+              <p className="admin-muted">Memuat leads…</p>
+            </div>
+          ) : leads.length === 0 ? (
+            <div className="admin-card admin-empty">
+              <strong>Belum ada leads masuk.</strong>
+              <p className="admin-muted">
+                Kiriman form website akan muncul di sini. Sementara itu, outreach
+                WhatsApp tetap jalan seperti biasa.
+              </p>
+            </div>
+          ) : (
+            leads.map((lead) => (
+              <div className="admin-card admin-lead" key={lead.id}>
+                <div className="admin-item-head">
+                  <strong>
+                    {lead.name}
+                    {lead.company ? ` · ${lead.company}` : ""}
+                  </strong>
+                  <span className="admin-muted">
+                    {new Date(lead.created_at).toLocaleString("id-ID", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
+                  </span>
+                </div>
+                <p>
+                  <b>Kebutuhan:</b> {lead.need}
+                </p>
+                <p className="admin-muted">{lead.story}</p>
+                <div className="admin-lead-actions">
+                  <a
+                    className="admin-btn ghost"
+                    href={`https://wa.me/${lead.whatsapp.replace(/\D/g, "").replace(/^0/, "62")}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Chat WhatsApp {lead.whatsapp}
+                  </a>
+                  <label className="admin-field admin-inline">
+                    <span>Status</span>
+                    <select
+                      value={lead.status}
+                      onChange={(e) => setLeadStatus(lead.id, e.target.value)}
+                    >
+                      {LEAD_STATUSES.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              </div>
+            ))
+          )}
+        </section>
+      ) : null}
+
+      {tab === "AI Penulis" ? (
+        <section className="admin-card">
+          <h2>Tulis deskripsi dengan AI</h2>
+          <p className="admin-muted">
+            Minta draft deskripsi layanan, produk, atau pengumuman. Hasilnya
+            selalu bisa disunting sebelum disimpan. Tombol “Tulis dengan AI” di
+            tiap layanan/produk mengisi deskripsinya langsung.
+          </p>
+          <Field
+            label="Mau dibuatkan teks apa?"
+            textarea
+            rows={4}
+            value={aiPrompt}
+            onChange={setAiPrompt}
+            hint="Contoh: deskripsi produk booking online untuk klinik gigi 2 cabang, tekankan anti-bentrok dan pengingat WhatsApp."
+          />
+          <button
+            className="admin-btn"
+            disabled={aiBusy}
+            onClick={async () => {
+              setAiBusy(true);
+              const text = await askAi(aiPrompt, "");
+              setAiBusy(false);
+              if (text) setAiResult(text);
+            }}
+          >
+            {aiBusy ? "Menulis…" : "Buatkan draft"}
+          </button>
+          {aiResult ? (
+            <div className="admin-ai-result">
+              <p className="admin-muted">
+                Mode: {aiMode === "template" ? "template (AI belum dipasang)" : aiMode}
+              </p>
+              <pre>{aiResult}</pre>
+              <button
+                className="admin-btn ghost"
+                onClick={() => {
+                  navigator.clipboard?.writeText(aiResult);
+                  flash("Draft disalin. Tempel ke layanan/produk yang dituju.");
+                }}
+              >
+                Salin draft
+              </button>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+function SaveBar({
+  saving,
+  onSave,
+}: {
+  saving: boolean;
+  onSave: () => void;
+}) {
+  return (
+    <div className="admin-savebar">
+      <span>Perubahan baru tampil di website setelah disimpan.</span>
+      <button className="admin-btn" disabled={saving} onClick={onSave}>
+        {saving ? "Menyimpan…" : "Simpan perubahan"}
+      </button>
+    </div>
+  );
+}
+
+function ItemTools({
+  onUp,
+  onDown,
+  onRemove,
+}: {
+  onUp: () => void;
+  onDown: () => void;
+  onRemove: () => void;
+}) {
+  return (
+    <div className="admin-tools">
+      <button type="button" onClick={onUp} aria-label="Naikkan urutan">
+        ↑
+      </button>
+      <button type="button" onClick={onDown} aria-label="Turunkan urutan">
+        ↓
+      </button>
+      <button type="button" className="danger" onClick={onRemove}>
+        Hapus
+      </button>
+    </div>
+  );
+}
+
+function ServiceEditor({
+  svc,
+  onChange,
+  onAi,
+}: {
+  svc: Service;
+  onChange: (s: Service) => void;
+  onAi: () => void;
+}) {
+  return (
+    <div>
+      <div className="admin-cols">
+        <Field label="Nomor" value={svc.num} onChange={(v) => onChange({ ...svc, num: v })} />
+        <Field label="Judul" value={svc.title} onChange={(v) => onChange({ ...svc, title: v })} />
+        <Field label="Waktu pengerjaan" value={svc.time} onChange={(v) => onChange({ ...svc, time: v })} />
+        <Field label="Harga" value={svc.price} onChange={(v) => onChange({ ...svc, price: v })} />
+      </div>
+      <Field
+        label="Deskripsi"
+        textarea
+        value={svc.desc}
+        onChange={(v) => onChange({ ...svc, desc: v })}
+      />
+      <button type="button" className="admin-btn ghost small" onClick={onAi}>
+        Tulis dengan AI
+      </button>
+      <Field
+        label="Poin keunggulan (satu per baris)"
+        textarea
+        value={svc.points.join("\n")}
+        onChange={(v) =>
+          onChange({ ...svc, points: v.split("\n").filter((x) => x.trim()) })
+        }
+      />
+      <Field
+        label="Cocok untuk"
+        value={svc.fit}
+        onChange={(v) => onChange({ ...svc, fit: v })}
+      />
+    </div>
+  );
+}
+
+function ProductEditor({
+  prod,
+  onChange,
+  onAi,
+}: {
+  prod: Product;
+  onChange: (p: Product) => void;
+  onAi: () => void;
+}) {
+  return (
+    <div>
+      <div className="admin-cols">
+        <Field label="Nama produk" value={prod.name} onChange={(v) => onChange({ ...prod, name: v })} />
+        <Field label="Tagline" value={prod.tagline} onChange={(v) => onChange({ ...prod, tagline: v })} />
+        <Field label="Harga" value={prod.price} onChange={(v) => onChange({ ...prod, price: v })} />
+        <Field label="Badge (opsional)" value={prod.badge} onChange={(v) => onChange({ ...prod, badge: v })} />
+        <Field label="Teks tombol" value={prod.ctaText} onChange={(v) => onChange({ ...prod, ctaText: v })} />
+        <Field
+          label="Link tombol (kosong = WhatsApp)"
+          value={prod.ctaUrl}
+          onChange={(v) => onChange({ ...prod, ctaUrl: v })}
+        />
+        <Field
+          label="URL gambar (opsional)"
+          value={prod.imageUrl}
+          onChange={(v) => onChange({ ...prod, imageUrl: v })}
+          hint="Boleh /demo-klinik.jpg atau URL gambar publik."
+        />
+      </div>
+      <Field
+        label="Deskripsi"
+        textarea
+        value={prod.desc}
+        onChange={(v) => onChange({ ...prod, desc: v })}
+      />
+      <button type="button" className="admin-btn ghost small" onClick={onAi}>
+        Tulis dengan AI
+      </button>
+      <Field
+        label="Fitur (satu per baris)"
+        textarea
+        value={prod.features.join("\n")}
+        onChange={(v) =>
+          onChange({ ...prod, features: v.split("\n").filter((x) => x.trim()) })
+        }
+      />
+    </div>
+  );
+}
+
+function TierEditor({
+  tier,
+  onChange,
+}: {
+  tier: Tier;
+  onChange: (t: Tier) => void;
+}) {
+  return (
+    <div>
+      <div className="admin-cols">
+        <Field label="Nama paket" value={tier.name} onChange={(v) => onChange({ ...tier, name: v })} />
+        <Field label="Badge (opsional)" value={tier.badge} onChange={(v) => onChange({ ...tier, badge: v })} />
+        <Field label="Harga setup" value={tier.price} onChange={(v) => onChange({ ...tier, price: v })} />
+        <Field label="Langganan" value={tier.sub} onChange={(v) => onChange({ ...tier, sub: v })} />
+      </div>
+      <Field
+        label="Untuk siapa"
+        textarea
+        rows={2}
+        value={tier.forWhom}
+        onChange={(v) => onChange({ ...tier, forWhom: v })}
+      />
+      <Field
+        label="Isi paket (satu per baris)"
+        textarea
+        value={tier.points.join("\n")}
+        onChange={(v) =>
+          onChange({ ...tier, points: v.split("\n").filter((x) => x.trim()) })
+        }
+      />
+    </div>
+  );
+}
+
+function PriceEditor({
+  row,
+  onChange,
+}: {
+  row: PriceRow;
+  onChange: (r: PriceRow) => void;
+}) {
+  return (
+    <div className="admin-cols">
+      <Field label="Layanan" value={row.name} onChange={(v) => onChange({ ...row, name: v })} />
+      <Field label="Keterangan" value={row.sub} onChange={(v) => onChange({ ...row, sub: v })} />
+      <Field label="Setup / proyek" value={row.setup} onChange={(v) => onChange({ ...row, setup: v })} />
+      <Field label="Langganan" value={row.subscription} onChange={(v) => onChange({ ...row, subscription: v })} />
+    </div>
+  );
+}
+
+function FaqEditor({
+  faq,
+  onChange,
+}: {
+  faq: Faq;
+  onChange: (f: Faq) => void;
+}) {
+  return (
+    <div>
+      <Field label="Pertanyaan" value={faq.q} onChange={(v) => onChange({ ...faq, q: v })} />
+      <Field
+        label="Jawaban"
+        textarea
+        rows={4}
+        value={faq.a}
+        onChange={(v) => onChange({ ...faq, a: v })}
+      />
+    </div>
+  );
+}
