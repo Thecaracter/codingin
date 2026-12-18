@@ -61,3 +61,21 @@ Service per layanan) terpasang. `/admin` dan `/api` diblokir di robots.txt.
 - **Google Analytics 4 (opsional):** buat properti GA4, lalu tambahkan env
   `NEXT_PUBLIC_GA_ID` (format `G-XXXXXXXXXX`) di Vercel proyek `codingin`
   (Production), lalu redeploy. Tanpa env itu, script GA tidak dimuat.
+
+## Dashboard admin & password
+
+Dashboard di `/admin` (noindex, diblokir robots.txt). Password admin
+tersimpan di **Supabase** tabel `public.admin_settings` sebagai hash
+scrypt + salt — password asli tidak pernah disimpan dan tidak bisa
+dibaca balik. Ganti password dari tab **Keamanan** di dashboard;
+mengganti password otomatis mengeluarkan semua sesi login lain.
+
+Env `ADMIN_PASSWORD` di Vercel hanya **bootstrap/fallback** selama
+tabel `admin_settings` masih kosong: login pertama yang berhasil
+lewat env otomatis menyimpan hash-nya ke Supabase, setelah itu
+Supabase jadi sumber kebenaran dan env tidak dipakai lagi.
+
+Kalau terkunci (lupa password): hapus baris `id=1` di tabel
+`admin_settings` lewat dashboard Supabase, pastikan env
+`ADMIN_PASSWORD` di Vercel terisi password sementara, login sekali
+(hash tersimpan otomatis), lalu ganti password dari tab Keamanan.

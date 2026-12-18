@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 const STATUSES = ["baru", "dihubungi", "penawaran", "deal", "batal"];
 
 export async function GET(req: Request) {
-  const guard = guardAdmin(req);
+  const guard = await guardAdmin(req);
   if (guard) return guard;
   const env = supabaseEnv();
   if (!env) {
@@ -28,7 +28,7 @@ export async function GET(req: Request) {
 }
 
 export async function PATCH(req: Request) {
-  const guard = guardAdmin(req);
+  const guard = await guardAdmin(req);
   if (guard) return guard;
   let body: Record<string, unknown>;
   try {
