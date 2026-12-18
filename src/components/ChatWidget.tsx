@@ -16,7 +16,7 @@ function answer(raw: string): string {
   if (/(demo|contoh|lihat|bukti|portofolio)/.test(q))
     return "Demo live-nya website ADA Dental Studio di klinik-ads.vercel.app — booking slot real-time, asisten AI, dan dashboard admin bisa Bapak/Ibu coba sendiri sekarang. Portofolio repo juga ada di bagian Bukti Kerja halaman ini.";
   if (/(layanan|fitur|bisa apa|jasa)/.test(q))
-    return "Layanan coding.in: asisten AI WhatsApp 24 jam, booking online anti-bentrok, website perusahaan penghasil leads, laporan otomatis ke WhatsApp owner, CRM pipeline, aplikasi internal sesuai SOP, dan aplikasi mobile Android.";
+    return "Layanan coding.in: asisten AI WhatsApp 24 jam, booking online anti-bentrok, website perusahaan penghasil leads, dashboard & laporan operasional, aplikasi internal sesuai SOP, dan aplikasi mobile Android.";
   if (/(mulai|cara|proses|langkah|order|pesan)/.test(q))
     return "Mulai dari satu masalah yang paling terasa. Ceritakan proses yang paling sering bikin admin lembur lewat form di halaman ini atau WhatsApp 0851-1753-1567, lalu kami petakan kebutuhannya dan tuliskan penawarannya. DP 50%, pelunasan setelah demo diterima. Langganan minimum 3 bulan dibayar di muka, bulan ke-4 dan seterusnya bebas berhenti kapan pun.";
   if (/(whatsapp|wa|kontak|hubungi|telepon|admin|manusia)/.test(q))

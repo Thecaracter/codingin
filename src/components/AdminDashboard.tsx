@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type {
   Faq,
   PriceRow,
+  PortfolioItem,
   Product,
   Service,
   SiteContent,
@@ -27,6 +28,7 @@ const TABS = [
   "Konten",
   "Layanan",
   "Produk",
+  "Portofolio",
   "Paket & Harga",
   "FAQ",
   "Leads",
@@ -108,6 +110,9 @@ export default function AdminDashboard() {
   const [pwConfirm, setPwConfirm] = useState("");
   const [pwBusy, setPwBusy] = useState(false);
   const [pwError, setPwError] = useState("");
+  const [candidates, setCandidates] = useState<Array<PortfolioItem & { source?: string }>>([]);
+  const [importMsg, setImportMsg] = useState("");
+  const [importBusy, setImportBusy] = useState(false);
 
   const flash = (msg: string) => {
     setToast(msg);
@@ -625,6 +630,166 @@ export default function AdminDashboard() {
         </section>
       ) : null}
 
+      {tab === "Portofolio" && content ? (
+        <section>
+          <p className="admin-muted admin-intro">
+            Kartu portofolio yang dicentang tampil muncul di section Bukti Kerja
+            website. Urutan di sini adalah urutan tampilnya.
+          </p>
+          <div className="admin-card">
+            <strong>Impor dari GitHub/Vercel</strong>
+            <p className="admin-muted">
+              Menarik daftar repo dan proyek jadi kandidat. Tidak ada yang
+              langsung tampil di website sebelum Papah tambahkan dan simpan.
+            </p>
+            <button
+              className="admin-btn ghost"
+              disabled={importBusy}
+              onClick={async () => {
+                setImportBusy(true);
+                const { status, data } = await api("/api/admin/import-portfolio", {
+                  method: "POST",
+                  body: "{}",
+                });
+                setImportBusy(false);
+                if (status !== 200) {
+                  setImportMsg(data.error || "Gagal impor. Coba lagi.");
+                  return;
+                }
+                setCandidates(Array.isArray(data.candidates) ? data.candidates : []);
+                setImportMsg(data.message || "");
+              }}
+            >
+              {importBusy ? "Menarik data..." : "Impor dari GitHub/Vercel"}
+            </button>
+            {importMsg ? <p className="admin-muted">{importMsg}</p> : null}
+            {candidates.length ? (
+              <div>
+                {candidates
+                  .filter(
+                    (c) =>
+                      !content.portfolio.some(
+                        (p) => p.name.toLowerCase() === c.name.toLowerCase()
+                      )
+                  )
+                  .map((c) => (
+                    <div className="admin-item-head" key={c.name}>
+                      <span>
+                        <strong>{c.name}</strong>{" "}
+                        <small>
+                          {c.source || ""}
+                          {c.live ? ` · ${c.live}` : ""}
+                        </small>
+                      </span>
+                      <button
+                        className="admin-btn ghost small"
+                        onClick={() =>
+                          setContent({
+                            ...content,
+                            portfolio: [
+                              ...content.portfolio,
+                              { ...c, visible: true },
+                            ],
+                          })
+                        }
+                      >
+                        + Tambahkan
+                      </button>
+                    </div>
+                  ))}
+              </div>
+            ) : null}
+          </div>
+          {content.portfolio.map((item, i) => (
+            <div className="admin-card" key={i}>
+              <div className="admin-item-head">
+                <strong>{item.name || "Portofolio baru"}</strong>
+                <label className="admin-check">
+                  <input
+                    type="checkbox"
+                    checked={item.visible}
+                    onChange={(e) =>
+                      setContent({
+                        ...content,
+                        portfolio: content.portfolio.map((p, j) =>
+                          j === i ? { ...p, visible: e.target.checked } : p
+                        ),
+                      })
+                    }
+                  />
+                  Tampil di website
+                </label>
+                <ItemTools
+                  onUp={() =>
+                    setContent({ ...content, portfolio: move(content.portfolio, i, -1) })
+                  }
+                  onDown={() =>
+                    setContent({ ...content, portfolio: move(content.portfolio, i, 1) })
+                  }
+                  onRemove={() =>
+                    setContent({
+                      ...content,
+                      portfolio: content.portfolio.filter((_, j) => j !== i),
+                    })
+                  }
+                />
+              </div>
+              <PortfolioEditor
+                item={item}
+                onChange={(next) =>
+                  setContent({
+                    ...content,
+                    portfolio: content.portfolio.map((p, j) => (j === i ? next : p)),
+                  })
+                }
+                onAi={async () => {
+                  const text = await askAi(
+                    `Tulis deskripsi portofolio "${item.title}" (repo ${item.name}) untuk website coding.in. Teknologi: ${item.tech.join(", ")}.`,
+                    item.name
+                  );
+                  if (text)
+                    setContent((prev) =>
+                      prev
+                        ? {
+                            ...prev,
+                            portfolio: prev.portfolio.map((p, j) =>
+                              j === i ? { ...p, desc: text } : p
+                            ),
+                          }
+                        : prev
+                    );
+                }}
+              />
+            </div>
+          ))}
+          <button
+            className="admin-btn ghost"
+            onClick={() =>
+              setContent({
+                ...content,
+                portfolio: [
+                  ...content.portfolio,
+                  {
+                    name: "",
+                    title: "",
+                    desc: "",
+                    tech: [],
+                    repo: "",
+                    live: "",
+                    badge: "",
+                    imageUrl: "",
+                    visible: true,
+                  },
+                ],
+              })
+            }
+          >
+            + Tambah portofolio
+          </button>
+          <SaveBar saving={saving} onSave={save} />
+        </section>
+      ) : null}
+
       {tab === "Paket & Harga" && content ? (
         <section>
           <h2 className="admin-section-title">Paket segmen</h2>
@@ -1091,6 +1256,52 @@ function ProductEditor({
     </div>
   );
 }
+
+function PortfolioEditor({
+  item,
+  onChange,
+  onAi,
+}: {
+  item: PortfolioItem;
+  onChange: (p: PortfolioItem) => void;
+  onAi: () => void;
+}) {
+  return (
+    <div>
+      <div className="admin-cols">
+        <Field label="Nama repo/proyek" value={item.name} onChange={(v) => onChange({ ...item, name: v })} />
+        <Field label="Judul kartu" value={item.title} onChange={(v) => onChange({ ...item, title: v })} />
+        <Field label="Badge (opsional)" value={item.badge} onChange={(v) => onChange({ ...item, badge: v })} />
+        <Field label="Link repo GitHub" value={item.repo} onChange={(v) => onChange({ ...item, repo: v })} />
+        <Field label="Link live (opsional)" value={item.live} onChange={(v) => onChange({ ...item, live: v })} />
+        <Field
+          label="URL gambar (opsional)"
+          value={item.imageUrl}
+          onChange={(v) => onChange({ ...item, imageUrl: v })}
+          hint="Kosongkan bila tidak ada screenshot yang layak tampil."
+        />
+      </div>
+      <Field
+        label="Deskripsi"
+        textarea
+        value={item.desc}
+        onChange={(v) => onChange({ ...item, desc: v })}
+      />
+      <button type="button" className="admin-btn ghost small" onClick={onAi}>
+        Tulis dengan AI
+      </button>
+      <Field
+        label="Teknologi (satu per baris)"
+        textarea
+        value={item.tech.join("\n")}
+        onChange={(v) =>
+          onChange({ ...item, tech: v.split("\n").filter((x) => x.trim()) })
+        }
+      />
+    </div>
+  );
+}
+
 
 function TierEditor({
   tier,
