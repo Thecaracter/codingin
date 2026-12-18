@@ -1,5 +1,6 @@
 import LeadForm from "@/components/LeadForm";
 import Motion from "@/components/Motion";
+import SavingsCalc from "@/components/SavingsCalc";
 
 const WA_NUMBER = "6285117531567";
 const waLink = (text: string) =>
@@ -327,6 +328,41 @@ export default function Home() {
                 </a>
               </article>
             </div>
+          </div>
+        </section>
+
+        {/* PERBANDINGAN + KALKULATOR */}
+        <section className="block" id="perbandingan">
+          <div className="wrap">
+            <p className="eyebrow">Perbandingan</p>
+            <h2>Manual seperti sekarang, atau sistem yang jalan sendiri.</h2>
+            <div className="compare-grid">
+              <div className="compare-card compare-old">
+                <h3>Cara manual</h3>
+                <ul>
+                  <li>Chat malam baru terbalas pagi, calon pasien pindah ke kompetitor</li>
+                  <li>Booking dicatat di buku atau spreadsheet, rawan bentrok jadwal</li>
+                  <li>Admin rekap laporan satu-satu setiap hari</li>
+                  <li>Follow-up leads bergantung ingatan admin</li>
+                  <li>Owner tidak tahu angka hari ini sebelum rekap selesai</li>
+                </ul>
+              </div>
+              <div className="compare-card compare-new">
+                <h3>Dengan coding.in</h3>
+                <ul>
+                  <li>Asisten WhatsApp menjawab dan menerima booking 24 jam</li>
+                  <li>Slot terkunci otomatis, pengingat terkirim sebelum jadwal</li>
+                  <li>Laporan masuk ke WhatsApp owner setiap pagi</li>
+                  <li>Pipeline leads terpantau, follow-up terjadwal</li>
+                  <li>Admin fokus ke pelanggan yang benar-benar butuh manusia</li>
+                </ul>
+              </div>
+            </div>
+            <div className="calc-head">
+              <h3>Berapa jam admin habis untuk chat?</h3>
+              <p>Geser sesuai kondisi perusahaan Bapak/Ibu.</p>
+            </div>
+            <SavingsCalc />
           </div>
         </section>
 
