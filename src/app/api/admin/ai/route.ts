@@ -120,7 +120,7 @@ async function callGroq(key: string, prompt: string): Promise<string | null> {
 }
 
 export async function POST(req: Request) {
-  const guard = guardAdmin(req);
+  const guard = await guardAdmin(req);
   if (guard) return guard;
   let body: Record<string, unknown>;
   try {

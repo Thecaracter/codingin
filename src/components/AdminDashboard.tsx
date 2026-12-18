@@ -31,6 +31,7 @@ const TABS = [
   "FAQ",
   "Leads",
   "AI Penulis",
+  "Keamanan",
 ] as const;
 type Tab = (typeof TABS)[number];
 
@@ -102,6 +103,11 @@ export default function AdminDashboard() {
   const [aiResult, setAiResult] = useState("");
   const [aiMode, setAiMode] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
+  const [pwCurrent, setPwCurrent] = useState("");
+  const [pwNew, setPwNew] = useState("");
+  const [pwConfirm, setPwConfirm] = useState("");
+  const [pwBusy, setPwBusy] = useState(false);
+  const [pwError, setPwError] = useState("");
 
   const flash = (msg: string) => {
     setToast(msg);
@@ -294,7 +300,7 @@ export default function AdminDashboard() {
         </div>
       ) : null}
 
-      {!content && tab !== "Leads" && tab !== "AI Penulis" ? (
+      {!content && tab !== "Leads" && tab !== "AI Penulis" && tab !== "Keamanan" ? (
         <div className="admin-card">
           <p className="admin-muted">Memuat konten…</p>
         </div>
@@ -882,6 +888,70 @@ export default function AdminDashboard() {
               </button>
             </div>
           ) : null}
+        </section>
+      ) : null}
+
+      {tab === "Keamanan" ? (
+        <section className="admin-card">
+          <h2>Ganti password admin</h2>
+          <p className="admin-muted">
+            Password tersimpan di Supabase sebagai hash (tidak bisa dibaca
+            balik, termasuk oleh Mamah). Mengganti password otomatis
+            mengeluarkan semua sesi login lain.
+          </p>
+          <Field
+            label="Password sekarang"
+            type="password"
+            value={pwCurrent}
+            onChange={setPwCurrent}
+          />
+          <Field
+            label="Password baru (minimal 10 karakter)"
+            type="password"
+            value={pwNew}
+            onChange={setPwNew}
+          />
+          <Field
+            label="Ulangi password baru"
+            type="password"
+            value={pwConfirm}
+            onChange={setPwConfirm}
+          />
+          {pwError ? <p className="admin-error">{pwError}</p> : null}
+          <button
+            className="admin-btn"
+            disabled={pwBusy}
+            onClick={async () => {
+              setPwError("");
+              if (pwNew.length < 10) {
+                setPwError("Password baru minimal 10 karakter.");
+                return;
+              }
+              if (pwNew !== pwConfirm) {
+                setPwError("Ulangi password baru tidak sama.");
+                return;
+              }
+              setPwBusy(true);
+              const { status, data } = await api("/api/admin/change-password", {
+                method: "POST",
+                body: JSON.stringify({
+                  currentPassword: pwCurrent,
+                  newPassword: pwNew,
+                }),
+              });
+              setPwBusy(false);
+              if (status === 200) {
+                setPwCurrent("");
+                setPwNew("");
+                setPwConfirm("");
+                flash("Password berhasil diganti dan tersimpan di Supabase.");
+              } else {
+                setPwError(data.error || "Gagal mengganti password. Coba lagi.");
+              }
+            }}
+          >
+            {pwBusy ? "Menyimpan…" : "Ganti password"}
+          </button>
         </section>
       ) : null}
     </div>

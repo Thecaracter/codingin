@@ -10,13 +10,13 @@ import {
 export const runtime = "nodejs";
 
 export async function GET(req: Request) {
-  const guard = guardAdmin(req);
+  const guard = await guardAdmin(req);
   if (guard) return guard;
   return NextResponse.json({ ok: true, content: await getContent() });
 }
 
 export async function PUT(req: Request) {
-  const guard = guardAdmin(req);
+  const guard = await guardAdmin(req);
   if (guard) return guard;
   let body: Record<string, unknown>;
   try {
