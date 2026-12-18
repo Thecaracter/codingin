@@ -1,6 +1,7 @@
 import LeadForm from "@/components/LeadForm";
 import Motion from "@/components/Motion";
 import SavingsCalc from "@/components/SavingsCalc";
+import ChatWidget from "@/components/ChatWidget";
 
 const WA_NUMBER = "6285117531567";
 const waLink = (text: string) =>
@@ -404,6 +405,13 @@ export default function Home() {
               </div>
             </div>
 
+            <figure className="demo-shot">
+              <div className="demo-bar"><span /><span /><span /><b>klinik-ads.vercel.app</b></div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/demo-klinik.jpg" alt="Tampilan website ADA Dental Studio yang dibuat coding.in" loading="lazy" />
+              <figcaption>Screenshot asli website ADA Dental Studio. Klik demo di atas untuk mencoba booking dan asisten AI-nya langsung.</figcaption>
+            </figure>
+
             <div className="portfolio-head">
               <div>
                 <p className="eyebrow">Portofolio GitHub</p>
@@ -528,6 +536,48 @@ export default function Home() {
               Kisaran awal untuk ruang lingkup standar. Harga final tertulis setelah
               kebutuhan dipetakan dan tidak berubah di tengah pengerjaan.
             </p>
+            <div className="tier-grid">
+              <div className="tier-card">
+                <p className="tier-name">Klinik Kecil</p>
+                <p className="tier-for">Praktik mandiri dan klinik 1 cabang yang chat-nya mulai kewalahan.</p>
+                <p className="tier-price">Mulai Rp1,5 jt<span>setup</span></p>
+                <p className="tier-sub">Langganan mulai Rp349 rb/bulan</p>
+                <ul>
+                  <li>Asisten AI WhatsApp dari data klinik</li>
+                  <li>Booking online 1 cabang</li>
+                  <li>Pengingat jadwal otomatis</li>
+                </ul>
+                <a className="btn ghost" href="#mulai">Minta penawaran</a>
+              </div>
+              <div className="tier-card tier-hot">
+                <span className="tier-badge">Paling dipilih</span>
+                <p className="tier-name">Klinik Berkembang</p>
+                <p className="tier-for">Klinik dengan admin khusus yang ingin booking, chat, dan laporan menyatu.</p>
+                <p className="tier-price">Mulai Rp2,9 jt<span>setup</span></p>
+                <p className="tier-sub">Langganan mulai Rp549 rb/bulan</p>
+                <ul>
+                  <li>Semua fitur Klinik Kecil</li>
+                  <li>Website klinik penghasil leads</li>
+                  <li>Laporan harian ke WhatsApp owner</li>
+                  <li>Dashboard admin tanpa sentuh kode</li>
+                </ul>
+                <a className="btn" href="#mulai">Minta penawaran</a>
+              </div>
+              <div className="tier-card">
+                <p className="tier-name">Multi-cabang &amp; Perusahaan</p>
+                <p className="tier-for">Beberapa cabang atau perusahaan jasa dengan pipeline sales yang perlu terpantau.</p>
+                <p className="tier-price">Mulai Rp5 jt<span>setup</span></p>
+                <p className="tier-sub">Langganan mulai Rp799 rb/bulan</p>
+                <ul>
+                  <li>Semua fitur Klinik Berkembang</li>
+                  <li>CRM pipeline berbasis WhatsApp</li>
+                  <li>Aplikasi internal sesuai SOP</li>
+                  <li>Pendampingan admin tiap cabang</li>
+                </ul>
+                <a className="btn ghost" href="#mulai">Minta penawaran</a>
+              </div>
+            </div>
+            <p className="tier-note">Paket di atas titik awal untuk ruang lingkup standar. Rincian per layanan ada di tabel berikut.</p>
             <div className="price-card">
               <div className="table-scroll">
                 <table className="price">
@@ -632,6 +682,7 @@ export default function Home() {
       </main>
 
       <Motion />
+        <ChatWidget />
       <div className="sticky-cta">
         <a href={WA_MAIN} target="_blank" rel="noopener noreferrer">
           Chat WhatsApp — 0851-1753-1567
