@@ -34,7 +34,7 @@ export default function LeadForm() {
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || "Gagal mengirim. Coba lagi atau chat WhatsApp langsung.");
       setStatus("ok");
-      setMessage("Terkirim. Rizqi akan menghubungi lewat WhatsApp yang Bapak/Ibu tulis.");
+      setMessage("Terkirim. Tim coding.in akan menghubungi lewat WhatsApp yang Bapak/Ibu tulis.");
       form.reset();
     } catch (err) {
       setStatus("error");
