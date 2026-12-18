@@ -161,6 +161,13 @@ export default function Motion() {
           },
         });
 
+        /* sticky CTA mobile: muncul setelah hero lewat */
+        ScrollTrigger.create({
+          start: 520,
+          end: "max",
+          toggleClass: { targets: ".sticky-cta", className: "show" },
+        });
+
         /* ---------- scroll progress ---------- */
         gsap.to(".scroll-progress", {
           scaleX: 1,
@@ -186,7 +193,7 @@ export default function Motion() {
             ".faq",
             ".lead-form",
             ".portfolio-head",
-            ".repo-card",
+            ".repo-card", ".compare-card", ".calc-head", ".calc-card",
             ".form-alt",
           ].join(",")
         );
