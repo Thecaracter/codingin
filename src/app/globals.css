@@ -1262,3 +1262,45 @@ button.admin-stat-card:hover { transform: translateY(-3px); box-shadow: 0 12px 2
   .admin-tab:hover, button.admin-stat-card:hover, .admin-btn:hover,
   .admin-btn:active, .admin-tab:active { transform: none; }
 }
+
+/* ===== admin SEO tab ===== */
+.admin-field-top { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; align-items: baseline; }
+.admin-charcount { font-weight: 600; }
+.admin-charcount.good { color: var(--green); }
+.admin-charcount.warn { color: #9a6a00; }
+.admin-charcount.bad { color: #b3352b; }
+.admin-charbar { display: block; height: 5px; border-radius: 3px; background: var(--green-soft); overflow: hidden; }
+.admin-charbar > span { display: block; height: 100%; border-radius: 3px; transition: width 200ms ease, background 200ms ease; }
+.admin-charbar .good { background: var(--green); }
+.admin-charbar .warn { background: var(--amber); }
+.admin-charbar .bad { background: #d9534a; }
+.admin-tags { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border: 1px solid var(--line, #d8e2dc); border-radius: 12px; padding: 8px; background: #fff; }
+.admin-tags input { flex: 1 1 140px; min-width: 0; border: 0; outline: 0; min-height: 36px; font: inherit; background: transparent; }
+.admin-tag { display: inline-flex; align-items: center; gap: 6px; background: var(--green-soft); color: var(--green-deep); border-radius: 999px; padding: 5px 6px 5px 12px; font-size: 13.5px; font-weight: 600; animation: admin-pill-in 200ms ease both; }
+.admin-tag button { width: 24px; height: 24px; border: 0; border-radius: 50%; background: rgba(12,45,35,.12); color: inherit; cursor: pointer; line-height: 1; }
+.admin-og-thumb { width: min(420px, 100%); aspect-ratio: 1200/630; object-fit: cover; border-radius: 14px; border: 1px solid var(--line, #d8e2dc); }
+.admin-seo-robots { margin-top: 6px; }
+.admin-seo-pages { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.admin-seo-pagechip { min-height: 42px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line, #d8e2dc); background: #fff; font: inherit; font-weight: 600; cursor: pointer; transition: background 160ms ease, color 160ms ease, transform 160ms ease; }
+.admin-seo-pagechip:hover { transform: translateY(-1px); }
+.admin-seo-pagechip.on { background: var(--green); border-color: var(--green); color: #fff; }
+.admin-seo-previews { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px; margin-top: 20px; }
+.admin-seo-preview-title { font-size: 14px; margin: 0 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.admin-serp { border: 1px solid var(--line, #d8e2dc); border-radius: 16px; padding: 18px; background: #fff; overflow-wrap: anywhere; }
+.admin-serp-site { margin: 0; font-size: 14px; color: #202124; display: flex; gap: 8px; align-items: center; }
+.admin-serp-fav { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--green-soft); color: var(--green); font-weight: 800; font-size: 12px; }
+.admin-serp-url { margin: 2px 0 0 34px; font-size: 12.5px; color: #4d5156; }
+.admin-serp-title { margin: 10px 0 4px; font-size: 20px; line-height: 1.3; color: #1a0dab; }
+.admin-serp-desc { margin: 0; font-size: 14px; line-height: 1.55; color: #4d5156; }
+.admin-wa-card { border-radius: 16px; overflow: hidden; background: #e7ffdb; border: 1px solid #cdeac0; overflow-wrap: anywhere; }
+.admin-wa-card img { width: 100%; aspect-ratio: 1200/630; object-fit: cover; display: block; }
+.admin-wa-body { padding: 12px 14px; }
+.admin-wa-body strong { display: block; font-size: 15px; line-height: 1.35; }
+.admin-wa-body p { margin: 4px 0; font-size: 13.5px; line-height: 1.5; color: #3b4a42; }
+.admin-wa-body span { font-size: 12px; color: #6b7a70; }
+@media (max-width: 768px) { .admin-seo-previews { grid-template-columns: minmax(0,1fr); } }
+@media (prefers-reduced-motion: reduce) {
+  .admin-tag { animation: none; }
+  .admin-charbar > span, .admin-seo-pagechip { transition: none; }
+  .admin-seo-pagechip:hover { transform: none; }
+}

@@ -1,27 +1,13 @@
 import type { Metadata } from "next";
 import LandingPage, { type LandingData } from "@/components/LandingPage";
+import { getContent } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Jasa Website Klinik dengan Booking Online & Asisten AI",
-  description: "Website klinik dengan booking slot real-time, asisten AI dari data klinik, dan dashboard admin. Demo live ADA Dental Studio bisa dicoba. Promo setup Rp2.900.000 untuk 3 klien pertama.",
-  keywords: ["website klinik", "jasa website klinik", "website klinik gigi", "booking online klinik"],
-  alternates: { canonical: "/layanan/website-klinik" },
-  openGraph: {
-    title: "Jasa Website Klinik dengan Booking Online & Asisten AI | coding.in",
-    description: "Website klinik dengan booking slot real-time, asisten AI dari data klinik, dan dashboard admin. Demo live ADA Dental Studio bisa dicoba. Promo setup Rp2.900.000 untuk 3 klien pertama.",
-    url: "https://codingin-ten.vercel.app/layanan/website-klinik",
-    siteName: "coding.in",
-    locale: "id_ID",
-    type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "coding.in" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Jasa Website Klinik dengan Booking Online & Asisten AI | coding.in",
-    description: "Website klinik dengan booking slot real-time, asisten AI dari data klinik, dan dashboard admin. Demo live ADA Dental Studio bisa dicoba. Promo setup Rp2.900.000 untuk 3 klien pertama.",
-    images: ["/og.png"],
-  },
-};
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata(await getContent(), "website-klinik", "/layanan/website-klinik");
+}
 
 const data: LandingData = {
   "slug": "website-klinik",

@@ -1,27 +1,13 @@
 import type { Metadata } from "next";
 import LandingPage, { type LandingData } from "@/components/LandingPage";
+import { getContent } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Jasa Website Perusahaan Penghasil Leads",
-  description: "Website perusahaan untuk supplier, kontraktor, ekspedisi, konsultan, dan klinik: profil, layanan, portofolio, form leads, SEO lokal. Rp2,9–5,9 juta, domain atas nama perusahaan.",
-  keywords: ["jasa website perusahaan", "website company profile", "jasa pembuatan website Jakarta", "website penghasil leads"],
-  alternates: { canonical: "/layanan/website-perusahaan" },
-  openGraph: {
-    title: "Jasa Website Perusahaan Penghasil Leads | coding.in",
-    description: "Website perusahaan untuk supplier, kontraktor, ekspedisi, konsultan, dan klinik: profil, layanan, portofolio, form leads, SEO lokal. Rp2,9–5,9 juta, domain atas nama perusahaan.",
-    url: "https://codingin-ten.vercel.app/layanan/website-perusahaan",
-    siteName: "coding.in",
-    locale: "id_ID",
-    type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "coding.in" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Jasa Website Perusahaan Penghasil Leads | coding.in",
-    description: "Website perusahaan untuk supplier, kontraktor, ekspedisi, konsultan, dan klinik: profil, layanan, portofolio, form leads, SEO lokal. Rp2,9–5,9 juta, domain atas nama perusahaan.",
-    images: ["/og.png"],
-  },
-};
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata(await getContent(), "website-perusahaan", "/layanan/website-perusahaan");
+}
 
 const data: LandingData = {
   "slug": "website-perusahaan",

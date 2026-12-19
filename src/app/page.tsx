@@ -3,8 +3,14 @@ import Motion from "@/components/Motion";
 import SavingsCalc from "@/components/SavingsCalc";
 import ChatWidget from "@/components/ChatWidget";
 import { getContent } from "@/lib/content";
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata(await getContent(), "home", "/");
+}
 
 const steps = [
   ["Ngobrol soal masalahnya", "Apa yang paling sering bikin admin lembur, order hilang, atau pelanggan tidak terbalas? Dari situ ditentukan satu masalah pertama."],
