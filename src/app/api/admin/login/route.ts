@@ -1,19 +1,28 @@
 import { NextResponse } from "next/server";
 import {
   ADMIN_COOKIE,
-  adminConfigured,
   adminNotConfigured,
-  hashPassword,
   sessionCookieOptions,
   sessionToken,
-  storePasswordHash,
+  setupRequired,
+  supabaseConfigured,
   verifyPassword,
 } from "@/lib/adminAuth";
 
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
-  if (!(await adminConfigured())) return adminNotConfigured();
+  if (!supabaseConfigured()) return adminNotConfigured();
+  if (await setupRequired()) {
+    return NextResponse.json(
+      {
+        error:
+          "Password admin belum dibuat. Buat dulu dengan kode setup di halaman ini.",
+        setupRequired: true,
+      },
+      { status: 409 }
+    );
+  }
   let body: Record<string, unknown>;
   try {
     body = await req.json();
@@ -21,14 +30,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Format data tidak valid." }, { status: 400 });
   }
   const candidate = typeof body.password === "string" ? body.password : "";
-  const via = await verifyPassword(candidate);
-  if (!via) {
+  if (!(await verifyPassword(candidate))) {
     return NextResponse.json({ error: "Password salah." }, { status: 401 });
-  }
-  // Bootstrap: login pertama lewat env -> simpan hash ke Supabase,
-  // setelah itu Supabase jadi sumber kebenaran password.
-  if (via === "env") {
-    await storePasswordHash(await hashPassword(candidate));
   }
   const token = await sessionToken();
   if (!token) return adminNotConfigured();

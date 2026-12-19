@@ -4,11 +4,11 @@ import { promisify } from "util";
 // Auth dashboard admin.
 // Sumber kebenaran password: tabel public.admin_settings di Supabase,
 // disimpan sebagai hash scrypt + salt (password asli tidak pernah disimpan).
-// Env ADMIN_PASSWORD hanya bootstrap/fallback selama tabel masih kosong:
-// login pertama yang berhasil lewat env otomatis menyimpan hash-nya ke
-// Supabase, setelah itu env tidak dipakai lagi untuk verifikasi.
-// Cookie sesi = HMAC dari hash tersimpan (atau password env saat bootstrap),
-// jadi mengganti password otomatis membatalkan semua sesi lama.
+// Password pertama dibuat pemilik sendiri lewat form setup di /admin dengan
+// kode setup sekali pakai (tabel public.admin_setup, kedaluwarsa 2 jam).
+// Env ADMIN_PASSWORD TIDAK dipakai lagi.
+// Cookie sesi = HMAC dari hash tersimpan, jadi mengganti password otomatis
+// membatalkan semua sesi lama.
 
 export const ADMIN_COOKIE = "admin_session";
 
@@ -22,9 +22,8 @@ const scryptAsync = promisify(scrypt) as (
 const SCRYPT_OPTS = { N: 16384, r: 8, p: 1 };
 const KEYLEN = 64;
 
-export function adminPassword(): string | null {
-  const pw = process.env.ADMIN_PASSWORD;
-  return pw && pw.length >= 8 ? pw : null;
+export function supabaseConfigured(): boolean {
+  return supabaseEnv() !== null;
 }
 
 function supabaseEnv(): { url: string; key: string } | null {
@@ -116,35 +115,90 @@ async function verifyAgainstHash(
   }
 }
 
-// Hasil verifikasi login:
-// - "supabase": cocok dengan hash di admin_settings (sumber kebenaran)
-// - "env": tabel masih kosong, cocok dengan ADMIN_PASSWORD (bootstrap;
-//   pemanggil wajib menyimpan hash-nya ke Supabase setelah ini)
-// - null: tidak cocok / belum dikonfigurasi
-export async function verifyPassword(
-  candidate: string
-): Promise<"supabase" | "env" | null> {
-  if (!candidate) return null;
+export async function verifyPassword(candidate: string): Promise<boolean> {
+  if (!candidate) return false;
   const stored = await getStoredHash();
-  if (stored) {
-    return (await verifyAgainstHash(candidate, stored)) ? "supabase" : null;
-  }
-  const pw = adminPassword();
-  if (!pw) return null;
-  return safeEqual(
-    createHmac("sha256", candidate).update("codingin-admin").digest("hex"),
-    createHmac("sha256", pw).update("codingin-admin").digest("hex")
-  )
-    ? "env"
-    : null;
+  if (!stored) return false;
+  return verifyAgainstHash(candidate, stored);
 }
 
-// Rahasia sesi: hash tersimpan bila ada, kalau belum password env.
-// Berubah setiap password diganti -> sesi lama otomatis tidak valid.
+// --- Kode setup sekali pakai (first-run) ---
+export type SetupState = {
+  setupCodeHash: string;
+  salt: string;
+  expiresAt: string;
+  usedAt: string | null;
+  attempts: number;
+};
+
+export async function getSetupState(): Promise<SetupState | null> {
+  const env = supabaseEnv();
+  if (!env) return null;
+  try {
+    const res = await fetch(
+      `${env.url}/rest/v1/admin_setup?id=eq.1&select=setup_code_hash,salt,expires_at,used_at,attempts`,
+      { headers: supabaseHeaders(env.key), cache: "no-store" }
+    );
+    if (!res.ok) return null;
+    const rows = (await res.json()) as Array<Record<string, unknown>>;
+    if (!Array.isArray(rows) || !rows.length) return null;
+    const r = rows[0];
+    if (!r.setup_code_hash || !r.salt || !r.expires_at) return null;
+    return {
+      setupCodeHash: String(r.setup_code_hash),
+      salt: String(r.salt),
+      expiresAt: String(r.expires_at),
+      usedAt: r.used_at ? String(r.used_at) : null,
+      attempts: typeof r.attempts === "number" ? r.attempts : 0,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function patchSetup(body: Record<string, unknown>): Promise<void> {
+  const env = supabaseEnv();
+  if (!env) return;
+  try {
+    await fetch(`${env.url}/rest/v1/admin_setup?id=eq.1`, {
+      method: "PATCH",
+      headers: { ...supabaseHeaders(env.key), Prefer: "return=minimal" },
+      body: JSON.stringify(body),
+    });
+  } catch {}
+}
+
+// Verifikasi kode setup: harus ada, belum dipakai, belum kedaluwarsa,
+// percobaan salah maksimal 10. Kode dinormalisasi huruf besar tanpa spasi/strip.
+export async function verifySetupCode(candidate: string): Promise<boolean> {
+  const state = await getSetupState();
+  if (!state || state.usedAt) return false;
+  if (new Date(state.expiresAt).getTime() < Date.now()) return false;
+  if (state.attempts >= 10) return false;
+  const normalized = candidate.toUpperCase().replace(/[\s-]/g, "");
+  const ok =
+    normalized.length >= 6 &&
+    (await verifyAgainstHash(normalized, {
+      passwordHash: state.setupCodeHash,
+      salt: state.salt,
+    }));
+  if (!ok) await patchSetup({ attempts: state.attempts + 1 });
+  return ok;
+}
+
+export async function markSetupUsed(): Promise<void> {
+  await patchSetup({ used_at: new Date().toISOString() });
+}
+
+export async function setupRequired(): Promise<boolean> {
+  return (await getStoredHash()) === null;
+}
+
+// Rahasia sesi: hash tersimpan. Berubah setiap password diganti ->
+// sesi lama otomatis tidak valid.
 async function sessionSecret(): Promise<string | null> {
   const stored = await getStoredHash();
-  if (stored) return stored.passwordHash;
-  return adminPassword();
+  return stored ? stored.passwordHash : null;
 }
 
 export async function sessionToken(): Promise<string | null> {
@@ -154,7 +208,6 @@ export async function sessionToken(): Promise<string | null> {
 }
 
 export async function adminConfigured(): Promise<boolean> {
-  if (adminPassword()) return true;
   return (await getStoredHash()) !== null;
 }
 
@@ -175,7 +228,7 @@ export function adminNotConfigured(): Response {
   return Response.json(
     {
       error:
-        "Dashboard belum dikonfigurasi. Password admin belum ada di Supabase maupun env server.",
+        "Password admin belum dibuat. Buka /admin dan buat password dengan kode setup.",
     },
     { status: 503 }
   );
