@@ -1158,6 +1158,9 @@ button.admin-stat-card:hover { border-color: var(--green); transform: translateY
 .footer-layanan a { color: #dcebe2; text-decoration: none; }
 .footer-layanan a:hover { color: var(--amber); text-decoration: underline; }
 .landing-hero { padding: 64px 0 10px; }
+.landing-breadcrumb { font-size: 14px; color: var(--muted); margin: 0 0 14px; }
+.landing-breadcrumb a { color: var(--green); font-weight: 600; text-decoration: none; }
+.landing-breadcrumb a:hover { text-decoration: underline; }
 .landing-hero h1 { max-width: 17em; }
 .landing-features { margin-top: 36px; }
 .landing-price { display: grid; gap: 18px; justify-items: start; margin-top: 30px; }
@@ -1304,3 +1307,14 @@ button.admin-stat-card:hover { transform: translateY(-3px); box-shadow: 0 12px 2
   .admin-charbar > span, .admin-seo-pagechip { transition: none; }
   .admin-seo-pagechip:hover { transform: none; }
 }
+
+.admin-seo-health { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px 20px; }
+.admin-seo-health li { display: flex; gap: 9px; align-items: baseline; font-size: 14.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.admin-seo-health li span { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 12px; font-weight: 800; transform: translateY(3px); }
+.admin-seo-health li.ok span { background: var(--green-soft); color: var(--green); }
+.admin-seo-health li.bad { color: #8f2b23; font-weight: 600; }
+.admin-seo-health li.bad span { background: #fbe3e0; color: #b3352b; }
+.admin-indexnow { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 6px 0 10px; }
+.admin-indexnow small { color: var(--muted); }
+.admin-indexnow p { flex-basis: 100%; margin: 0; }
+@media (max-width: 768px) { .admin-seo-health { grid-template-columns: minmax(0,1fr); } }

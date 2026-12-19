@@ -30,6 +30,8 @@ export default function LandingPage({ data }: { data: LandingData }) {
       {
         "@type": "Service",
         name: data.h1,
+        serviceType: data.eyebrow,
+        description: data.lead,
         provider: { "@id": "https://codingin-ten.vercel.app/#organization" },
         areaServed: ["Jakarta", "Bogor", "Depok", "Tangerang", "Bekasi", "Indonesia"],
         url: `https://codingin-ten.vercel.app/layanan/${data.slug}`,
@@ -71,6 +73,10 @@ export default function LandingPage({ data }: { data: LandingData }) {
       <main>
         <section className="landing-hero">
           <div className="wrap">
+            <nav className="landing-breadcrumb" aria-label="Breadcrumb">
+              <Link href="/">Beranda</Link> <span aria-hidden="true">/</span>{" "}
+              <span aria-current="page">{data.eyebrow}</span>
+            </nav>
             <p className="eyebrow">{data.eyebrow}</p>
             <h1>{data.h1}</h1>
             <p className="hero-sub">{data.lead}</p>

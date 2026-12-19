@@ -1569,12 +1569,12 @@ function SeoEditor({ seo, onChange }: { seo: Seo; onChange: (s: Seo) => void }) 
           <h2>Umum</h2>
           <p>Judul ideal 50–60 karakter, kata kunci di depan. Deskripsi 140–160 karakter, manfaat utama di 120 karakter pertama. Perubahan tampil setelah disimpan.</p>
         </div>
-        <CharField label="Judul situs (default)" value={seo.siteTitle} min={30} max={60}
+        <CharField label="Judul situs (default)" value={seo.siteTitle} min={50} max={60}
           onChange={(v) => onChange({ ...seo, siteTitle: v })} />
         <Field label="Template judul halaman" value={seo.titleTemplate} mono
           hint="%s diganti judul halaman, contoh: Jasa Website Klinik | coding.in"
           onChange={(v) => onChange({ ...seo, titleTemplate: v })} />
-        <CharField label="Deskripsi situs (default)" value={seo.description} min={120} max={160} textarea
+        <CharField label="Deskripsi situs (default)" value={seo.description} min={140} max={160} textarea
           onChange={(v) => onChange({ ...seo, description: v })} />
         <TagInput label="Kata kunci situs" values={seo.keywords}
           hint="Google hampir tidak memakai meta keywords untuk ranking; isi seperlunya, jangan menumpuk."
@@ -1624,9 +1624,11 @@ function SeoEditor({ seo, onChange }: { seo: Seo; onChange: (s: Seo) => void }) 
               onClick={() => setPageKey(pg.key)}>{pg.label}</button>
           ))}
         </div>
-        <CharField label={`Judul — ${meta.label}`} value={page.title} min={30} max={60}
+        <CharField label={`Judul — ${meta.label}`} value={page.title}
+          min={pageKey === "home" ? 50 : 38} max={pageKey === "home" ? 60 : 48}
+          hint={pageKey === "home" ? undefined : "Di Google tampil ditambah template \"| coding.in\" (12 karakter), jadi target tampil 50–60."}
           onChange={(v) => setPage({ title: v })} />
-        <CharField label={`Deskripsi — ${meta.label}`} value={page.description} min={120} max={160} textarea
+        <CharField label={`Deskripsi — ${meta.label}`} value={page.description} min={140} max={160} textarea
           onChange={(v) => setPage({ description: v })} />
         <TagInput label={`Kata kunci — ${meta.label}`} values={page.keywords}
           onChange={(v) => setPage({ keywords: v })} />
@@ -1658,6 +1660,30 @@ function SeoEditor({ seo, onChange }: { seo: Seo; onChange: (s: Seo) => void }) 
         </div>
       </div>
 
+
+      <SeoHealth seo={seo} />
+
+      <div className="admin-card">
+        <div className="admin-section-head">
+          <h2>Verifikasi &amp; IndexNow</h2>
+          <p>Tempel kode verifikasi dari Google Search Console / Bing Webmaster Tools (metode tag HTML, ambil isi <em>content</em>-nya saja), simpan, lalu klik Verifikasi di sana. Submit sitemap.xml di kedua alat itu.</p>
+        </div>
+        <div className="admin-cols">
+          <Field label="Kode verifikasi Google Search Console" value={seo.googleVerification} mono
+            hint="Kosong = tidak ada tag verifikasi. Alternatif lebih kuat: verifikasi domain lewat DNS."
+            onChange={(v) => onChange({ ...seo, googleVerification: v.trim() })} />
+          <Field label="Kode verifikasi Bing (msvalidate.01)" value={seo.bingVerification} mono
+            hint="Bing juga bisa impor situs dari Search Console."
+            onChange={(v) => onChange({ ...seo, bingVerification: v.trim() })} />
+        </div>
+        <IndexNowButton />
+        <p className="admin-muted">
+          Berkas publik: <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer">sitemap.xml</a> ·{" "}
+          <a href="/robots.txt" target="_blank" rel="noopener noreferrer">robots.txt</a> ·{" "}
+          <a href="/llms.txt" target="_blank" rel="noopener noreferrer">llms.txt</a> (ringkasan untuk crawler AI; Google mengabaikannya, sebagian alat AI membacanya)
+        </p>
+      </div>
+
       <div className="admin-card">
         <div className="admin-section-head">
           <h2>Organisasi &amp; Sosial</h2>
@@ -1681,6 +1707,68 @@ function SeoEditor({ seo, onChange }: { seo: Seo; onChange: (s: Seo) => void }) 
   );
 }
 
+
+
+function SeoHealth({ seo }: { seo: Seo }) {
+  const rendered = (key: string) =>
+    key === "home" ? seo.pages[key]?.title || "" : seo.titleTemplate.replace("%s", seo.pages[key]?.title || "");
+  const checks: Array<{ ok: boolean; label: string }> = [
+    ...SEO_PAGES.map((pg) => {
+      const n = rendered(pg.key).length;
+      return { ok: n >= 50 && n <= 60, label: `Judul ${pg.label} tampil ${n} karakter (target 50–60)` };
+    }),
+    ...SEO_PAGES.map((pg) => {
+      const n = (seo.pages[pg.key]?.description || "").length;
+      return { ok: n >= 140 && n <= 160, label: `Deskripsi ${pg.label} ${n} karakter (target 140–160)` };
+    }),
+    { ok: Boolean(seo.ogImage.trim()), label: seo.ogImage ? `Gambar share terpasang (${seo.ogImage})` : "Gambar share belum diisi" },
+    { ok: seo.robotsIndex, label: seo.robotsIndex ? "Indeks Google menyala" : "Indeks Google MATI — website hilang dari pencarian" },
+    { ok: Boolean(seo.googleVerification), label: seo.googleVerification ? "Verifikasi Search Console terisi" : "Verifikasi Search Console belum diisi" },
+    { ok: true, label: "sitemap.xml, robots.txt, llms.txt terpasang" },
+  ];
+  const passed = checks.filter((c) => c.ok).length;
+  return (
+    <div className="admin-card">
+      <div className="admin-section-head">
+        <h2>Kesehatan SEO — {passed}/{checks.length}</h2>
+        <p>Dihitung langsung dari isian di tab ini. Hijau bukan janji peringkat; fondasi teknisnya yang dijaga rapi.</p>
+      </div>
+      <ul className="admin-seo-health">
+        {checks.map((c) => (
+          <li key={c.label} className={c.ok ? "ok" : "bad"}>
+            <span aria-hidden="true">{c.ok ? "✓" : "!"}</span>{c.label}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function IndexNowButton() {
+  const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
+  const [msg, setMsg] = useState("");
+  const send = async () => {
+    setState("busy"); setMsg("");
+    try {
+      const res = await fetch("/api/admin/indexnow", { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      setMsg(data.message || (res.ok ? "Terkirim." : "Gagal mengirim."));
+      setState(data.ok ? "done" : "error");
+    } catch {
+      setMsg("Gagal menghubungi server. Coba lagi.");
+      setState("error");
+    }
+  };
+  return (
+    <div className="admin-indexnow">
+      <button type="button" className="admin-btn ghost" disabled={state === "busy"} onClick={send}>
+        {state === "busy" ? "Mengirim…" : "Kirim ke IndexNow (Bing dkk)"}
+      </button>
+      <small>Memberi tahu Bing/Yandex/Naver 5 URL publik berubah. Google tidak memakai IndexNow.</small>
+      {msg ? <p className={state === "error" ? "admin-error" : "admin-muted"} role="status">{msg}</p> : null}
+    </div>
+  );
+}
 
 function ItemTools({
   onUp,

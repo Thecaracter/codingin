@@ -50,7 +50,19 @@ Halaman layanan untuk pencarian (masuk sitemap.xml):
 
 Metadata, canonical, Open Graph (`public/og.png` 1200×630 gaya Product SaaS
 Bersih), dan JSON-LD (Organization, WebSite, FAQPage, ItemList produk,
-Service per layanan) terpasang. `/admin` dan `/api` diblokir di robots.txt.
+Service per layanan, BreadcrumbList) terpasang. `/admin` dan `/api`
+diblokir di robots.txt; crawler pencarian AI diizinkan eksplisit, crawler
+pelatihan model diblokir. Judul/deskripsi diatur dari dashboard tab SEO
+(target judul tampil 50–60 karakter, deskripsi 140–160).
+
+- `/llms.txt` — ringkasan markdown untuk crawler AI dari data konten yang
+  sama. Google Search mengabaikannya; sebagian alat AI membacanya.
+- IndexNow — tombol di tab SEO mengirim 5 URL publik ke Bing dkk
+  (Google tidak ikut). File kunci publik ada di `public/<kunci>.txt`,
+  kuncinya di `src/lib/indexnow.ts`.
+- Verifikasi Search Console / Bing — isi kodenya di tab SEO dashboard,
+  atau verifikasi domain lewat DNS (lebih kuat). Submit `sitemap.xml`
+  di kedua alat itu.
 
 ## Analitik
 
