@@ -65,6 +65,8 @@ export type Seo = {
   ogTitle: string; ogDescription: string; ogImage: string;
   twitterCard: "summary_large_image" | "summary";
   robotsIndex: boolean;
+  googleVerification: string;
+  bingVerification: string;
   organization: { name: string; url: string; logo: string; sameAs: string[] };
   pages: Record<string, SeoPage>;
 };
@@ -188,10 +190,10 @@ const PORTFOLIO_DEFAULT: PortfolioItem[] = [
 
 export const DEFAULT_CONTENT: SiteContent = {
   seo: {
-    siteTitle: "coding.in — Website, Booking, dan Otomasi WhatsApp untuk Bisnis",
+    siteTitle: "Jasa Website & Otomasi WhatsApp Bisnis | coding.in",
     titleTemplate: "%s | coding.in",
     description:
-      "Studio perangkat lunak independen di Jakarta. Asisten AI WhatsApp, booking online, website perusahaan, dan dashboard operasional untuk klinik, percetakan, katering, distributor, dan bisnis jasa.",
+      "coding.in membangun website, booking online, asisten AI WhatsApp, dan dashboard operasional untuk klinik dan bisnis jasa di Jabodetabek. Demo live bisa dicoba.",
     keywords: [
       "jasa pembuatan website Jakarta", "chatbot AI WhatsApp", "sistem booking online klinik",
       "otomasi WhatsApp bisnis", "dashboard operasional", "website klinik",
@@ -202,6 +204,8 @@ export const DEFAULT_CONTENT: SiteContent = {
     ogImage: "/og.png",
     twitterCard: "summary_large_image",
     robotsIndex: true,
+    googleVerification: "",
+    bingVerification: "",
     organization: {
       name: "coding.in",
       url: "https://codingin-ten.vercel.app",
@@ -210,33 +214,33 @@ export const DEFAULT_CONTENT: SiteContent = {
     },
     pages: {
       home: {
-        title: "coding.in — Website, Booking, dan Otomasi WhatsApp untuk Bisnis",
+        title: "Jasa Website & Otomasi WhatsApp Bisnis | coding.in",
         description:
-          "Studio perangkat lunak independen di Jakarta. Asisten AI WhatsApp, booking online, website perusahaan, dan dashboard operasional untuk klinik, percetakan, katering, distributor, dan bisnis jasa.",
+          "coding.in membangun website, booking online, asisten AI WhatsApp, dan dashboard operasional untuk klinik dan bisnis jasa di Jabodetabek. Demo live bisa dicoba.",
         keywords: [],
       },
       "website-klinik": {
-        title: "Jasa Website Klinik dengan Booking Online & Asisten AI",
+        title: "Jasa Website Klinik + Booking Online AI",
         description:
-          "Website klinik dengan booking slot real-time, asisten AI dari data klinik, dan dashboard admin. Demo live ADA Dental Studio bisa dicoba. Promo setup Rp2.900.000 untuk 3 klien pertama.",
+          "Website klinik dengan booking slot real-time, asisten AI dari data klinik, dan dashboard admin. Demo live ADA Dental Studio bisa dicoba sebelum memutuskan.",
         keywords: ["website klinik", "jasa website klinik", "website klinik gigi", "booking online klinik"],
       },
       "asisten-ai-whatsapp": {
         title: "Asisten AI WhatsApp untuk CS & Sales Bisnis",
         description:
-          "Chatbot AI WhatsApp yang menjawab dari katalog, harga, dan FAQ resmi perusahaan 24 jam, meneruskan pertanyaan rumit ke admin. Setup Rp1,5–3,5 juta, langganan mulai Rp349 ribu/bulan.",
+          "Chatbot AI WhatsApp menjawab dari katalog, harga, dan FAQ resmi bisnis Anda 24 jam, lalu meneruskan pertanyaan rumit ke admin. Setup mulai Rp1,5 juta.",
         keywords: ["chatbot AI WhatsApp", "asisten AI WhatsApp", "otomasi WhatsApp bisnis", "AI CS WhatsApp"],
       },
       "booking-online-klinik": {
-        title: "Sistem Booking Online Klinik + Pengingat WhatsApp",
+        title: "Sistem Booking Online Klinik + Pengingat WA",
         description:
-          "Sistem booking online klinik anti-bentrok dengan pengingat WhatsApp H-1 dan 2 jam sebelum jadwal, dashboard per cabang. Setup Rp1,5–3 juta, mulai Rp199 ribu/bulan/cabang.",
+          "Sistem booking online klinik anti-bentrok dengan pengingat WhatsApp H-1 dan 2 jam sebelum jadwal, plus dashboard per cabang. Setup mulai Rp1,5 juta.",
         keywords: ["booking online klinik", "sistem reservasi klinik", "aplikasi booking klinik", "pengingat WhatsApp pasien"],
       },
       "website-perusahaan": {
         title: "Jasa Website Perusahaan Penghasil Leads",
         description:
-          "Website perusahaan untuk supplier, kontraktor, ekspedisi, konsultan, dan klinik: profil, layanan, portofolio, form leads, SEO lokal. Rp2,9–5,9 juta, domain atas nama perusahaan.",
+          "Website perusahaan untuk supplier, kontraktor, ekspedisi, dan konsultan: profil, layanan, portofolio, form leads, dan SEO lokal. Mulai Rp2,9 juta.",
         keywords: ["jasa website perusahaan", "website company profile", "jasa pembuatan website Jakarta", "website penghasil leads"],
       },
     },
@@ -498,6 +502,8 @@ export function mergeContent(raw: unknown): SiteContent {
     ogImage: str(seoRaw.ogImage, d.seo.ogImage),
     twitterCard: seoRaw.twitterCard === "summary" ? "summary" : "summary_large_image",
     robotsIndex: seoRaw.robotsIndex !== false,
+    googleVerification: str(seoRaw.googleVerification, d.seo.googleVerification),
+    bingVerification: str(seoRaw.bingVerification, d.seo.bingVerification),
     organization: {
       name: str(orgRaw.name, d.seo.organization.name),
       url: str(orgRaw.url, d.seo.organization.url),

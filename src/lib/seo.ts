@@ -27,9 +27,13 @@ export function baseMetadata(content: SiteContent): Metadata {
       images: [seo.ogImage || "/og.png"],
     },
     robots: seo.robotsIndex
-      ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } }
+      ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } }
       : { index: false, follow: false, googleBot: { index: false, follow: false } },
     category: "technology",
+    verification: {
+      ...(seo.googleVerification ? { google: seo.googleVerification } : {}),
+      ...(seo.bingVerification ? { other: { "msvalidate.01": seo.bingVerification } } : {}),
+    },
   };
 }
 
@@ -52,7 +56,7 @@ export function pageMetadata(content: SiteContent, key: string, path: string): M
     },
     twitter: { card: seo.twitterCard, title: ogTitle, description: ogDesc, images: [seo.ogImage || "/og.png"] },
     robots: seo.robotsIndex
-      ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } }
+      ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } }
       : { index: false, follow: false, googleBot: { index: false, follow: false } },
   };
 }
@@ -68,12 +72,13 @@ export function organizationJsonLd(content: SiteContent) {
     url: org.url || SITE_URL,
     logo: abs(org.logo),
     image: abs(content.seo.ogImage),
-    contactPoint: { "@type": "ContactPoint", telephone: phone, contactType: "sales", availableLanguage: ["id"] },
+    contactPoint: { "@type": "ContactPoint", telephone: phone, contactType: "sales", availableLanguage: ["id"], url: `https://wa.me/${content.contact.whatsappNumber}` },
     telephone: phone,
     email: content.contact.email,
     address: { "@type": "PostalAddress", addressLocality: "Jakarta Barat", addressRegion: "DKI Jakarta", addressCountry: "ID" },
     areaServed: ["Jakarta", "Bogor", "Depok", "Tangerang", "Bekasi", "Indonesia"],
     sameAs: org.sameAs,
+    knowsAbout: content.services.map((s) => s.title),
     makesOffer: content.services.map((s) => s.title),
   };
 }

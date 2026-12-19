@@ -25,6 +25,14 @@ const parseRupiah = (v: string) => {
   return Number.isFinite(n) && n > 0 ? n : 0;
 };
 const formatRupiah = (n: number) => "Rp" + n.toLocaleString("id-ID");
+// Harga terendah dari teks harga layanan, mis. "Setup Rp1,5–3,5 jt" -> 1500000.
+const minPriceIdr = (v: string) => {
+  const m = v.match(/Rp\s*([\d]+(?:[.,]\d+)?)\s*(jt|rb)?/i);
+  if (!m) return 0;
+  const n = Number(m[1].replace(",", "."));
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.round(n * (m[2]?.toLowerCase() === "jt" ? 1_000_000 : m[2]?.toLowerCase() === "rb" ? 1_000 : 1));
+};
 
 export default async function Home() {
   const content = await getContent();
@@ -72,6 +80,7 @@ export default async function Home() {
             offers: {
               "@type": "Offer",
               priceCurrency: "IDR",
+              price: parseRupiah(prod.price) || undefined,
               description: prod.price,
               availability: "https://schema.org/InStock",
               url: prod.ctaUrl || `${siteUrl}/#produk`,
@@ -89,6 +98,11 @@ export default async function Home() {
           "@type": "Offer",
           priceCurrency: "IDR",
           description: svc.price,
+          priceSpecification: {
+            "@type": "PriceSpecification",
+            priceCurrency: "IDR",
+            minPrice: minPriceIdr(svc.price) || undefined,
+          },
         },
       })),
     ],
@@ -273,7 +287,7 @@ export default async function Home() {
                     {prod.imageUrl ? (
                       <div className="product-img">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={prod.imageUrl} alt={prod.name} loading="lazy" />
+                        <img src={prod.imageUrl} alt={`Tampilan ${prod.name}`} loading="lazy" />
                       </div>
                     ) : null}
                     <div className="product-body">
