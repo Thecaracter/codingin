@@ -59,7 +59,18 @@ export type PortfolioItem = {
   visible: boolean;
 };
 
+export type SeoPage = { title: string; description: string; keywords: string[] };
+export type Seo = {
+  siteTitle: string; titleTemplate: string; description: string; keywords: string[];
+  ogTitle: string; ogDescription: string; ogImage: string;
+  twitterCard: "summary_large_image" | "summary";
+  robotsIndex: boolean;
+  organization: { name: string; url: string; logo: string; sameAs: string[] };
+  pages: Record<string, SeoPage>;
+};
+
 export type SiteContent = {
+  seo: Seo;
   announcement: string;
   hero: {
     badge: string;
@@ -176,6 +187,60 @@ const PORTFOLIO_DEFAULT: PortfolioItem[] = [
 ];
 
 export const DEFAULT_CONTENT: SiteContent = {
+  seo: {
+    siteTitle: "coding.in — Website, Booking, dan Otomasi WhatsApp untuk Bisnis",
+    titleTemplate: "%s | coding.in",
+    description:
+      "Studio perangkat lunak independen di Jakarta. Asisten AI WhatsApp, booking online, website perusahaan, dan dashboard operasional untuk klinik, percetakan, katering, distributor, dan bisnis jasa.",
+    keywords: [
+      "jasa pembuatan website Jakarta", "chatbot AI WhatsApp", "sistem booking online klinik",
+      "otomasi WhatsApp bisnis", "dashboard operasional", "website klinik",
+      "booking online klinik", "asisten AI WhatsApp", "jasa website perusahaan", "coding.in",
+    ],
+    ogTitle: "coding.in — Satu masalah dulu. Baru sistemnya.",
+    ogDescription: "Website, booking, dan otomasi WhatsApp untuk bisnis yang operasionalnya masih manual.",
+    ogImage: "/og.png",
+    twitterCard: "summary_large_image",
+    robotsIndex: true,
+    organization: {
+      name: "coding.in",
+      url: "https://codingin-ten.vercel.app",
+      logo: "https://codingin-ten.vercel.app/icon.svg",
+      sameAs: ["https://www.tiktok.com/@coding.in_", "https://github.com/Thecaracter"],
+    },
+    pages: {
+      home: {
+        title: "coding.in — Website, Booking, dan Otomasi WhatsApp untuk Bisnis",
+        description:
+          "Studio perangkat lunak independen di Jakarta. Asisten AI WhatsApp, booking online, website perusahaan, dan dashboard operasional untuk klinik, percetakan, katering, distributor, dan bisnis jasa.",
+        keywords: [],
+      },
+      "website-klinik": {
+        title: "Jasa Website Klinik dengan Booking Online & Asisten AI",
+        description:
+          "Website klinik dengan booking slot real-time, asisten AI dari data klinik, dan dashboard admin. Demo live ADA Dental Studio bisa dicoba. Promo setup Rp2.900.000 untuk 3 klien pertama.",
+        keywords: ["website klinik", "jasa website klinik", "website klinik gigi", "booking online klinik"],
+      },
+      "asisten-ai-whatsapp": {
+        title: "Asisten AI WhatsApp untuk CS & Sales Bisnis",
+        description:
+          "Chatbot AI WhatsApp yang menjawab dari katalog, harga, dan FAQ resmi perusahaan 24 jam, meneruskan pertanyaan rumit ke admin. Setup Rp1,5–3,5 juta, langganan mulai Rp349 ribu/bulan.",
+        keywords: ["chatbot AI WhatsApp", "asisten AI WhatsApp", "otomasi WhatsApp bisnis", "AI CS WhatsApp"],
+      },
+      "booking-online-klinik": {
+        title: "Sistem Booking Online Klinik + Pengingat WhatsApp",
+        description:
+          "Sistem booking online klinik anti-bentrok dengan pengingat WhatsApp H-1 dan 2 jam sebelum jadwal, dashboard per cabang. Setup Rp1,5–3 juta, mulai Rp199 ribu/bulan/cabang.",
+        keywords: ["booking online klinik", "sistem reservasi klinik", "aplikasi booking klinik", "pengingat WhatsApp pasien"],
+      },
+      "website-perusahaan": {
+        title: "Jasa Website Perusahaan Penghasil Leads",
+        description:
+          "Website perusahaan untuk supplier, kontraktor, ekspedisi, konsultan, dan klinik: profil, layanan, portofolio, form leads, SEO lokal. Rp2,9–5,9 juta, domain atas nama perusahaan.",
+        keywords: ["jasa website perusahaan", "website company profile", "jasa pembuatan website Jakarta", "website penghasil leads"],
+      },
+    },
+  },
   announcement: "",
   hero: {
     badge: "Demo klinik bisa dicoba sekarang",
@@ -420,7 +485,38 @@ export function mergeContent(raw: unknown): SiteContent {
   if (!isObj(raw)) return d;
   const hero = isObj(raw.hero) ? raw.hero : {};
   const contact = isObj(raw.contact) ? raw.contact : {};
+  const seoRaw = isObj(raw.seo) ? raw.seo : {};
+  const orgRaw = isObj(seoRaw.organization) ? seoRaw.organization : {};
+  const pagesRaw = isObj(seoRaw.pages) ? seoRaw.pages : {};
+  const seo: Seo = {
+    siteTitle: str(seoRaw.siteTitle, d.seo.siteTitle),
+    titleTemplate: str(seoRaw.titleTemplate, d.seo.titleTemplate),
+    description: str(seoRaw.description, d.seo.description),
+    keywords: strArr(seoRaw.keywords, d.seo.keywords),
+    ogTitle: str(seoRaw.ogTitle, d.seo.ogTitle),
+    ogDescription: str(seoRaw.ogDescription, d.seo.ogDescription),
+    ogImage: str(seoRaw.ogImage, d.seo.ogImage),
+    twitterCard: seoRaw.twitterCard === "summary" ? "summary" : "summary_large_image",
+    robotsIndex: seoRaw.robotsIndex !== false,
+    organization: {
+      name: str(orgRaw.name, d.seo.organization.name),
+      url: str(orgRaw.url, d.seo.organization.url),
+      logo: str(orgRaw.logo, d.seo.organization.logo),
+      sameAs: Array.isArray(orgRaw.sameAs) ? orgRaw.sameAs.filter((x): x is string => typeof x === "string") : d.seo.organization.sameAs,
+    },
+    pages: Object.fromEntries(
+      Object.entries(d.seo.pages).map(([k, def]) => {
+        const pg = isObj(pagesRaw[k]) ? (pagesRaw[k] as Record<string, unknown>) : {};
+        return [k, {
+          title: str(pg.title, def.title),
+          description: str(pg.description, def.description),
+          keywords: Array.isArray(pg.keywords) ? pg.keywords.filter((x): x is string => typeof x === "string") : def.keywords,
+        }];
+      })
+    ),
+  };
   return {
+    seo,
     announcement: str(raw.announcement, d.announcement),
     hero: {
       badge: str(hero.badge, d.hero.badge),

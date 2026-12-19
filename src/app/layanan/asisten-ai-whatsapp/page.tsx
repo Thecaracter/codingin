@@ -1,27 +1,13 @@
 import type { Metadata } from "next";
 import LandingPage, { type LandingData } from "@/components/LandingPage";
+import { getContent } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Asisten AI WhatsApp untuk CS & Sales Bisnis",
-  description: "Chatbot AI WhatsApp yang menjawab dari katalog, harga, dan FAQ resmi perusahaan 24 jam, meneruskan pertanyaan rumit ke admin. Setup Rp1,5–3,5 juta, langganan mulai Rp349 ribu/bulan.",
-  keywords: ["chatbot AI WhatsApp", "asisten AI WhatsApp", "otomasi WhatsApp bisnis", "AI CS WhatsApp"],
-  alternates: { canonical: "/layanan/asisten-ai-whatsapp" },
-  openGraph: {
-    title: "Asisten AI WhatsApp untuk CS & Sales Bisnis | coding.in",
-    description: "Chatbot AI WhatsApp yang menjawab dari katalog, harga, dan FAQ resmi perusahaan 24 jam, meneruskan pertanyaan rumit ke admin. Setup Rp1,5–3,5 juta, langganan mulai Rp349 ribu/bulan.",
-    url: "https://codingin-ten.vercel.app/layanan/asisten-ai-whatsapp",
-    siteName: "coding.in",
-    locale: "id_ID",
-    type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "coding.in" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Asisten AI WhatsApp untuk CS & Sales Bisnis | coding.in",
-    description: "Chatbot AI WhatsApp yang menjawab dari katalog, harga, dan FAQ resmi perusahaan 24 jam, meneruskan pertanyaan rumit ke admin. Setup Rp1,5–3,5 juta, langganan mulai Rp349 ribu/bulan.",
-    images: ["/og.png"],
-  },
-};
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata(await getContent(), "asisten-ai-whatsapp", "/layanan/asisten-ai-whatsapp");
+}
 
 const data: LandingData = {
   "slug": "asisten-ai-whatsapp",

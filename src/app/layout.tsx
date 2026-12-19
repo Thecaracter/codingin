@@ -3,6 +3,8 @@ import { Bricolage_Grotesque, Instrument_Sans, IBM_Plex_Mono } from "next/font/g
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Script from "next/script";
+import { getContent } from "@/lib/content";
+import { baseMetadata, organizationJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -26,90 +28,13 @@ const mono = IBM_Plex_Mono({
   display: "swap",
 });
 
-const siteUrl = "https://codingin-ten.vercel.app";
+export async function generateMetadata(): Promise<Metadata> {
+  return baseMetadata(await getContent());
+}
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "coding.in — Website, Booking, dan Otomasi WhatsApp untuk Bisnis",
-    template: "%s | coding.in",
-  },
-  alternates: { canonical: "/" },
-  description:
-    "Studio perangkat lunak independen di Jakarta. Asisten AI WhatsApp, booking online, website perusahaan, dan dashboard operasional untuk klinik, percetakan, katering, distributor, dan bisnis jasa.",
-  keywords: [
-    "jasa pembuatan website Jakarta",
-    "chatbot AI WhatsApp",
-    "sistem booking online klinik",
-    "otomasi WhatsApp bisnis",
-    "dashboard operasional",
-    "website klinik",
-    "booking online klinik",
-    "asisten AI WhatsApp",
-    "jasa website perusahaan",
-    "coding.in",
-  ],
-  authors: [{ name: "coding.in" }],
-  openGraph: {
-    title: "coding.in — Satu masalah dulu. Baru sistemnya.",
-    description:
-      "Website, booking, dan otomasi WhatsApp untuk bisnis yang operasionalnya masih manual.",
-    url: siteUrl,
-    siteName: "coding.in",
-    locale: "id_ID",
-    type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "coding.in" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "coding.in — Satu masalah dulu. Baru sistemnya.",
-    description:
-      "Website, booking, dan otomasi WhatsApp untuk bisnis yang operasionalnya masih manual.",
-    images: ["/og.png"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large" },
-  },
-  category: "technology",
-};
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": ["Organization", "ProfessionalService"],
-  "@id": `${siteUrl}/#organization`,
-  name: "coding.in",
-  url: siteUrl,
-  logo: `${siteUrl}/icon.svg`,
-  image: `${siteUrl}/og.png`,
-  contactPoint: {
-    "@type": "ContactPoint",
-    telephone: "+62-851-1753-1567",
-    contactType: "sales",
-    availableLanguage: ["id"],
-  },
-  telephone: "+62-851-1753-1567",
-  email: "rizqinurandiputra1@gmail.com",
-    address: {
-    "@type": "PostalAddress",
-    addressLocality: "Jakarta Barat",
-    addressRegion: "DKI Jakarta",
-    addressCountry: "ID",
-  },
-  areaServed: ["Jakarta", "Bogor", "Depok", "Tangerang", "Bekasi", "Indonesia"],
-  sameAs: ["https://www.tiktok.com/@coding.in_", "https://github.com/Thecaracter"],
-  makesOffer: [
-    "Asisten AI WhatsApp",
-    "Sistem booking online",
-    "Website perusahaan",
-    "Dashboard operasional",
-    "Aplikasi internal",
-    "Aplikasi mobile Android",
-  ],
-};
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const content = await getContent();
+  const jsonLd = organizationJsonLd(content);
   return (
     <html lang="id" className={`${bricolage.variable} ${instrument.variable} ${mono.variable}`}>
       <body>

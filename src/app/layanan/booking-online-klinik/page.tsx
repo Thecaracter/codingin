@@ -1,27 +1,13 @@
 import type { Metadata } from "next";
 import LandingPage, { type LandingData } from "@/components/LandingPage";
+import { getContent } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Sistem Booking Online Klinik + Pengingat WhatsApp",
-  description: "Sistem booking online klinik anti-bentrok dengan pengingat WhatsApp H-1 dan 2 jam sebelum jadwal, dashboard per cabang. Setup Rp1,5–3 juta, mulai Rp199 ribu/bulan/cabang.",
-  keywords: ["booking online klinik", "sistem reservasi klinik", "aplikasi booking klinik", "pengingat WhatsApp pasien"],
-  alternates: { canonical: "/layanan/booking-online-klinik" },
-  openGraph: {
-    title: "Sistem Booking Online Klinik + Pengingat WhatsApp | coding.in",
-    description: "Sistem booking online klinik anti-bentrok dengan pengingat WhatsApp H-1 dan 2 jam sebelum jadwal, dashboard per cabang. Setup Rp1,5–3 juta, mulai Rp199 ribu/bulan/cabang.",
-    url: "https://codingin-ten.vercel.app/layanan/booking-online-klinik",
-    siteName: "coding.in",
-    locale: "id_ID",
-    type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "coding.in" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Sistem Booking Online Klinik + Pengingat WhatsApp | coding.in",
-    description: "Sistem booking online klinik anti-bentrok dengan pengingat WhatsApp H-1 dan 2 jam sebelum jadwal, dashboard per cabang. Setup Rp1,5–3 juta, mulai Rp199 ribu/bulan/cabang.",
-    images: ["/og.png"],
-  },
-};
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata(await getContent(), "booking-online-klinik", "/layanan/booking-online-klinik");
+}
 
 const data: LandingData = {
   "slug": "booking-online-klinik",

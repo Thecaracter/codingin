@@ -6,6 +6,7 @@ import type {
   PriceRow,
   PortfolioItem,
   Product,
+  Seo,
   Service,
   SiteContent,
   Tier,
@@ -33,6 +34,7 @@ const TABS = [
   "FAQ",
   "Leads",
   "AI Penulis",
+  "SEO",
   "Keamanan",
 ] as const;
 type Tab = (typeof TABS)[number];
@@ -48,6 +50,7 @@ const TAB_META: Record<Tab, string> = {
   FAQ: "Pertanyaan yang sering ditanyakan calon klien.",
   Leads: "Kiriman form website. Tindaklanjuti lewat WhatsApp.",
   "AI Penulis": "Buat draft deskripsi, sunting, lalu simpan.",
+  SEO: "Judul & deskripsi Google, gambar share, dan data organisasi.",
   Keamanan: "Password admin dan sesi login.",
 };
 
@@ -61,6 +64,7 @@ const ICON_PATHS: Record<string, string[]> = {
   FAQ: ["M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18z", "M9.5 9.5A2.5 2.5 0 1 1 12 12.5V14", "M12 17h.01"],
   Leads: ["M3 13l3-8h12l3 8v6H3z", "M3 13h6l1.5 2h3L15 13h6"],
   "AI Penulis": ["M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z", "M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"],
+  SEO: ["M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12z", "M20 20l-3.8-3.8", "M8.5 11h5", "M11 8.5v5"],
   Keamanan: ["M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z", "M9 12l2 2 4-4"],
   external: ["M14 4h6v6", "M20 4L11 13", "M19 14v6H5V5h6"],
   logout: ["M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", "M16 17l5-5-5-5", "M21 12H9"],
@@ -364,6 +368,8 @@ export default function AdminDashboard() {
 
   const save = async () => {
     if (!content) return;
+    const seoErr = validateSeo(content.seo);
+    if (seoErr) { flash(seoErr, false); setTab("SEO"); return; }
     setSaving(true);
     const { status, data } = await api("/api/admin/content", {
       method: "PUT",
@@ -1389,6 +1395,10 @@ export default function AdminDashboard() {
         </section>
       ) : null}
 
+      {tab === "SEO" && content ? (
+        <SeoEditor seo={content.seo} onChange={(seo) => setContent({ ...content, seo })} />
+      ) : null}
+
       {tab === "Keamanan" ? (
         <section className="admin-card">
           <div className="admin-section-head">
@@ -1471,6 +1481,206 @@ export default function AdminDashboard() {
     </div>
   );
 }
+
+const SEO_PAGES: Array<{ key: string; label: string; path: string }> = [
+  { key: "home", label: "Beranda", path: "/" },
+  { key: "website-klinik", label: "Website Klinik", path: "/layanan/website-klinik" },
+  { key: "asisten-ai-whatsapp", label: "Asisten AI WhatsApp", path: "/layanan/asisten-ai-whatsapp" },
+  { key: "booking-online-klinik", label: "Booking Online Klinik", path: "/layanan/booking-online-klinik" },
+  { key: "website-perusahaan", label: "Website Perusahaan", path: "/layanan/website-perusahaan" },
+];
+
+function validateSeo(seo: Seo): string {
+  if (!seo.siteTitle.trim()) return "SEO: judul situs tidak boleh kosong.";
+  if (!seo.description.trim()) return "SEO: deskripsi situs tidak boleh kosong.";
+  for (const pg of SEO_PAGES) {
+    const page = seo.pages[pg.key];
+    if (!page?.title.trim()) return `SEO: judul halaman ${pg.label} tidak boleh kosong.`;
+    if (!page?.description.trim()) return `SEO: deskripsi halaman ${pg.label} tidak boleh kosong.`;
+  }
+  return "";
+}
+
+function CharField({ label, value, onChange, min, max, textarea, hint }: {
+  label: string; value: string; onChange: (v: string) => void;
+  min: number; max: number; textarea?: boolean; hint?: string;
+}) {
+  const n = value.length;
+  const state = n === 0 ? "bad" : n < min ? "warn" : n <= max ? "good" : "bad";
+  const note = n === 0 ? "wajib diisi" : n < min ? `agak pendek, target ${min}–${max}` : n <= max ? `pas (${min}–${max})` : `kepanjangan, target ${min}–${max}, akan terpotong di Google`;
+  return (
+    <label className="admin-field">
+      <span className="admin-field-top">{label}
+        <small className={`admin-charcount ${state}`}>{n} karakter · {note}</small>
+      </span>
+      {textarea
+        ? <textarea value={value} rows={3} onChange={(e) => onChange(e.target.value)} />
+        : <input type="text" value={value} onChange={(e) => onChange(e.target.value)} />}
+      <span className="admin-charbar" aria-hidden="true">
+        <span className={state} style={{ width: `${Math.min(100, (n / max) * 100)}%` }} />
+      </span>
+      {hint ? <small>{hint}</small> : null}
+    </label>
+  );
+}
+
+function TagInput({ label, values, onChange, hint }: {
+  label: string; values: string[]; onChange: (v: string[]) => void; hint?: string;
+}) {
+  const [draft, setDraft] = useState("");
+  const add = () => {
+    const v = draft.trim();
+    if (v && !values.includes(v)) onChange([...values, v]);
+    setDraft("");
+  };
+  return (
+    <div className="admin-field">
+      <span>{label}</span>
+      <div className="admin-tags">
+        {values.map((v) => (
+          <span key={v} className="admin-tag">{v}
+            <button type="button" aria-label={`Hapus ${v}`} onClick={() => onChange(values.filter((x) => x !== v))}>×</button>
+          </span>
+        ))}
+        <input
+          value={draft} placeholder="Ketik lalu Enter"
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); add(); } }}
+          onBlur={add}
+        />
+      </div>
+      {hint ? <small>{hint}</small> : null}
+    </div>
+  );
+}
+
+function SeoEditor({ seo, onChange }: { seo: Seo; onChange: (s: Seo) => void }) {
+  const [pageKey, setPageKey] = useState("home");
+  const page = seo.pages[pageKey] || { title: "", description: "", keywords: [] };
+  const meta = SEO_PAGES.find((x) => x.key === pageKey) || SEO_PAGES[0];
+  const setPage = (patch: Partial<typeof page>) =>
+    onChange({ ...seo, pages: { ...seo.pages, [pageKey]: { ...page, ...patch } } });
+  const serpTitle = pageKey === "home" ? page.title : seo.titleTemplate.replace("%s", page.title);
+  const ogImg = seo.ogImage.startsWith("http") || seo.ogImage.startsWith("/") ? seo.ogImage : `/${seo.ogImage}`;
+  return (
+    <section className="admin-seo">
+      <div className="admin-card">
+        <div className="admin-section-head">
+          <h2>Umum</h2>
+          <p>Judul ideal 50–60 karakter, kata kunci di depan. Deskripsi 140–160 karakter, manfaat utama di 120 karakter pertama. Perubahan tampil setelah disimpan.</p>
+        </div>
+        <CharField label="Judul situs (default)" value={seo.siteTitle} min={30} max={60}
+          onChange={(v) => onChange({ ...seo, siteTitle: v })} />
+        <Field label="Template judul halaman" value={seo.titleTemplate} mono
+          hint="%s diganti judul halaman, contoh: Jasa Website Klinik | coding.in"
+          onChange={(v) => onChange({ ...seo, titleTemplate: v })} />
+        <CharField label="Deskripsi situs (default)" value={seo.description} min={120} max={160} textarea
+          onChange={(v) => onChange({ ...seo, description: v })} />
+        <TagInput label="Kata kunci situs" values={seo.keywords}
+          hint="Google hampir tidak memakai meta keywords untuk ranking; isi seperlunya, jangan menumpuk."
+          onChange={(v) => onChange({ ...seo, keywords: v })} />
+        <div className="admin-cols">
+          <Field label="Judul share (WhatsApp/sosial)" value={seo.ogTitle}
+            onChange={(v) => onChange({ ...seo, ogTitle: v })} />
+          <Field label="Deskripsi share" value={seo.ogDescription}
+            onChange={(v) => onChange({ ...seo, ogDescription: v })} />
+          <Field label="Gambar share (OG image)" value={seo.ogImage} mono
+            hint="Ukuran ideal 1200×630. Boleh /og.png atau URL gambar publik."
+            onChange={(v) => onChange({ ...seo, ogImage: v })} />
+          <label className="admin-field">
+            <span>Kartu Twitter/X</span>
+            <select value={seo.twitterCard}
+              onChange={(e) => onChange({ ...seo, twitterCard: e.target.value as Seo["twitterCard"] })}>
+              <option value="summary_large_image">Gambar besar (summary_large_image)</option>
+              <option value="summary">Gambar kecil (summary)</option>
+            </select>
+          </label>
+        </div>
+        {seo.ogImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="admin-og-thumb" src={ogImg} alt="Pratinjau gambar share" />
+        ) : null}
+        <label className="admin-check admin-seo-robots">
+          <input type="checkbox" checked={seo.robotsIndex}
+            onChange={(e) => onChange({ ...seo, robotsIndex: e.target.checked })} />
+          <span>Izinkan Google mengindeks website (robots index)</span>
+        </label>
+        {!seo.robotsIndex ? (
+          <p className="admin-error">Peringatan: indeks dimatikan. Google akan menghapus website dari hasil pencarian. /admin dan /api selalu diblokir apa pun pengaturannya.</p>
+        ) : (
+          <p className="admin-muted">/admin dan /api selalu diblokir dari Google, apa pun pengaturannya.</p>
+        )}
+      </div>
+
+      <div className="admin-card">
+        <div className="admin-section-head">
+          <h2>Halaman</h2>
+          <p>Tiap halaman judul dan deskripsinya sendiri, tidak boleh sama persis antar halaman.</p>
+        </div>
+        <div className="admin-seo-pages" role="tablist" aria-label="Pilih halaman">
+          {SEO_PAGES.map((pg) => (
+            <button key={pg.key} type="button" role="tab" aria-selected={pageKey === pg.key}
+              className={pageKey === pg.key ? "admin-seo-pagechip on" : "admin-seo-pagechip"}
+              onClick={() => setPageKey(pg.key)}>{pg.label}</button>
+          ))}
+        </div>
+        <CharField label={`Judul — ${meta.label}`} value={page.title} min={30} max={60}
+          onChange={(v) => setPage({ title: v })} />
+        <CharField label={`Deskripsi — ${meta.label}`} value={page.description} min={120} max={160} textarea
+          onChange={(v) => setPage({ description: v })} />
+        <TagInput label={`Kata kunci — ${meta.label}`} values={page.keywords}
+          onChange={(v) => setPage({ keywords: v })} />
+
+        <div className="admin-seo-previews">
+          <div>
+            <h3 className="admin-seo-preview-title">Pratinjau Google</h3>
+            <div className="admin-serp">
+              <p className="admin-serp-site"><span className="admin-serp-fav">c.</span> coding.in</p>
+              <p className="admin-serp-url">codingin-ten.vercel.app{meta.path === "/" ? "" : meta.path}</p>
+              <p className="admin-serp-title">{serpTitle || "(judul kosong)"}</p>
+              <p className="admin-serp-desc">{page.description || "(deskripsi kosong)"}</p>
+            </div>
+          </div>
+          <div>
+            <h3 className="admin-seo-preview-title">Pratinjau share WhatsApp</h3>
+            <div className="admin-wa-card">
+              {seo.ogImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={ogImg} alt="" />
+              ) : null}
+              <div className="admin-wa-body">
+                <strong>{pageKey === "home" ? seo.ogTitle : serpTitle}</strong>
+                <p>{pageKey === "home" ? seo.ogDescription : page.description}</p>
+                <span>codingin-ten.vercel.app</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="admin-card">
+        <div className="admin-section-head">
+          <h2>Organisasi &amp; Sosial</h2>
+          <p>Data terstruktur (JSON-LD) yang dibaca Google dan AI. Harus sama dengan yang tampil di website, jangan mengarang.</p>
+        </div>
+        <div className="admin-cols">
+          <Field label="Nama organisasi" value={seo.organization.name}
+            onChange={(v) => onChange({ ...seo, organization: { ...seo.organization, name: v } })} />
+          <Field label="URL organisasi" value={seo.organization.url} mono
+            onChange={(v) => onChange({ ...seo, organization: { ...seo.organization, url: v } })} />
+          <Field label="Logo (URL)" value={seo.organization.logo} mono
+            hint="Idealnya persegi minimal 112×112."
+            onChange={(v) => onChange({ ...seo, organization: { ...seo.organization, logo: v } })} />
+        </div>
+        <Field label="Profil resmi (sameAs, satu URL per baris)" textarea mono
+          value={seo.organization.sameAs.join("\n")}
+          hint="Hanya profil yang benar-benar milik coding.in."
+          onChange={(v) => onChange({ ...seo, organization: { ...seo.organization, sameAs: v.split("\n").map((x) => x.trim()).filter(Boolean) } })} />
+      </div>
+    </section>
+  );
+}
+
 
 function ItemTools({
   onUp,
