@@ -256,7 +256,7 @@ export const DEFAULT_CONTENT: SiteContent = {
   contact: {
     whatsappDisplay: "0851-1753-1567",
     whatsappNumber: "6285117531567",
-    email: "rizqinurandiputra1@gmail.com",
+    email: "codingin19@gmail.com",
     tiktok: "@coding.in_",
     github: "Thecaracter",
   },
