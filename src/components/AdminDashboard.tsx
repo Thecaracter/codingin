@@ -103,6 +103,35 @@ function StatusChip({ on, onText, offText }: { on: boolean; onText: string; offT
   );
 }
 
+function CountUp({ value }: { value: number }) {
+  const [shown, setShown] = useState(value);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || value === 0) {
+      setShown(value); return;
+    }
+    let raf = 0; const t0 = performance.now(); const dur = 650;
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / dur);
+      setShown(Math.round(value * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <>{shown}</>;
+}
+
+function Skeleton({ rows = 3 }: { rows?: number }) {
+  return (
+    <div className="admin-card admin-skeleton" role="status" aria-label="Memuat">
+      <span className="admin-skel admin-skel-title" />
+      {Array.from({ length: rows }).map((_, i) => (
+        <span key={i} className="admin-skel" style={{ width: `${92 - i * 14}%` }} />
+      ))}
+    </div>
+  );
+}
+
 function EmptyState({ icon, title, text }: { icon: string; title: string; text: string }) {
   return (
     <div className="admin-card admin-empty">
@@ -513,7 +542,7 @@ export default function AdminDashboard() {
           </div>
         </header>
 
-        <main className="admin-content">
+        <main className="admin-content" key={tab}>
       {toast ? (
         <div className={toast.ok ? "admin-toast" : "admin-toast error"} role="status">
           <Icon name={toast.ok ? "check" : "alert"} size={18} />
@@ -522,9 +551,7 @@ export default function AdminDashboard() {
       ) : null}
 
       {!content && tab !== "Leads" && tab !== "AI Penulis" && tab !== "Keamanan" ? (
-        <div className="admin-card">
-          <p className="admin-muted">Memuat konten…</p>
-        </div>
+<Skeleton rows={4} />
       ) : null}
 
       {tab === "Ringkasan" && content ? (
@@ -536,7 +563,7 @@ export default function AdminDashboard() {
                 {newLeads ? <span className="admin-chip warn"><span className="admin-dot" aria-hidden="true" />Baru</span> : <span className="admin-chip on"><span className="admin-dot" aria-hidden="true" />Beres</span>}
               </span>
               <span className="admin-stat-label">Leads baru</span>
-              <strong className="admin-stat">{newLeads}</strong>
+              <strong className="admin-stat"><CountUp value={newLeads} /></strong>
               <span className="admin-muted">Belum dihubungi. Ketuk untuk membuka Leads.</span>
             </button>
             <div className="admin-stat-card">
@@ -544,7 +571,7 @@ export default function AdminDashboard() {
                 <span className="admin-stat-icon"><Icon name="inbox" size={18} /></span>
               </span>
               <span className="admin-stat-label">Total leads</span>
-              <strong className="admin-stat">{leads?.length ?? 0}</strong>
+              <strong className="admin-stat"><CountUp value={leads?.length ?? 0} /></strong>
               <span className="admin-muted">Dari form website, 100 terbaru.</span>
             </div>
             <button type="button" className="admin-stat-card" onClick={() => setTab("Produk")}>
@@ -554,7 +581,7 @@ export default function AdminDashboard() {
               </span>
               <span className="admin-stat-label">Produk tampil</span>
               <strong className="admin-stat">
-                {content.products.filter((p) => p.visible).length}
+                <CountUp value={content.products.filter((p) => p.visible).length} />
                 <span className="admin-stat-of"> / {content.products.length}</span>
               </strong>
               <span className="admin-muted">Tambah atau sembunyikan di tab Produk.</span>
@@ -566,7 +593,7 @@ export default function AdminDashboard() {
               </span>
               <span className="admin-stat-label">Portofolio tampil</span>
               <strong className="admin-stat">
-                {content.portfolio.filter((p) => p.visible).length}
+                <CountUp value={content.portfolio.filter((p) => p.visible).length} />
                 <span className="admin-stat-of"> / {content.portfolio.length}</span>
               </strong>
               <span className="admin-muted">Bukti kerja di section Bukti Kerja.</span>
@@ -1247,9 +1274,7 @@ export default function AdminDashboard() {
       {tab === "Leads" ? (
         <section>
           {leads === null ? (
-            <div className="admin-card">
-              <p className="admin-muted">Memuat leads…</p>
-            </div>
+<Skeleton rows={3} />
           ) : leads.length === 0 ? (
             <div className="admin-card admin-empty">
               <span className="admin-empty-icon"><Icon name="Leads" size={24} /></span>

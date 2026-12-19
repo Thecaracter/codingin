@@ -1169,3 +1169,96 @@ button.admin-stat-card:hover { border-color: var(--green); transform: translateY
 @media (max-width: 720px) { .landing-hero { padding-top: 36px; } }
 .compare-card h2 { font-size: 24px; margin-bottom: 18px; }
 .compare-new h2 { color: #fff; }
+
+/* ===== admin polish: responsive + animation (19 Des) ===== */
+.admin-app, .admin-auth { overflow-x: clip; }
+.admin-mono, .admin-live-row, .admin-item-title { overflow-wrap: anywhere; }
+.admin-chip { white-space: normal; }
+@keyframes admin-fade-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes admin-pill-in { from { opacity: 0.4; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+@keyframes admin-skel-pulse { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
+.admin-content > section > *, .admin-content > .admin-card { animation: admin-fade-rise 320ms cubic-bezier(0.22,1,0.36,1) both; }
+.admin-content > section > *:nth-child(2) { animation-delay: 45ms; }
+.admin-content > section > *:nth-child(3) { animation-delay: 90ms; }
+.admin-content > section > *:nth-child(4) { animation-delay: 135ms; }
+.admin-content > section > *:nth-child(5) { animation-delay: 180ms; }
+.admin-content > section > *:nth-child(n+6) { animation-delay: 210ms; }
+.admin-stats > * { animation: admin-fade-rise 340ms cubic-bezier(0.22,1,0.36,1) both; }
+.admin-stats > *:nth-child(2) { animation-delay: 55ms; }
+.admin-stats > *:nth-child(3) { animation-delay: 110ms; }
+.admin-stats > *:nth-child(4) { animation-delay: 165ms; }
+.admin-tab { position: relative; transition: background 180ms ease, color 180ms ease, transform 180ms ease; }
+.admin-tab:hover { transform: translateX(2px); }
+.admin-tab.on { animation: admin-pill-in 240ms cubic-bezier(0.22,1,0.36,1); }
+.admin-tab svg { transition: transform 180ms ease; }
+.admin-tab:hover svg, .admin-tab.on svg { transform: scale(1.1); }
+.admin-card { transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
+.admin-content .admin-card:hover { border-color: #b9d2c4; box-shadow: 0 8px 24px rgba(12,45,35,0.07); }
+.admin-stat-card { transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease; }
+button.admin-stat-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(12,45,35,0.1); }
+.admin-btn { transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease; }
+.admin-btn:hover { transform: translateY(-1px); }
+.admin-btn:active, .admin-tab:active, .admin-tools button:active { transform: scale(0.97); }
+.admin-btn.small { min-height: 40px; }
+.admin-tools button { min-width: 40px; height: 40px; transition: border-color 150ms ease, color 150ms ease, background 150ms ease, transform 150ms ease; }
+.admin-check input { transition: background 200ms ease; }
+.admin-check input::after { transition: transform 220ms cubic-bezier(0.22,1,0.36,1); }
+.admin-toast { animation: admin-toast-in 280ms cubic-bezier(0.22,1,0.36,1); }
+.admin-savebar { animation: admin-rise 300ms cubic-bezier(0.22,1,0.36,1); }
+.admin-auth-brand > *, .admin-auth-form > * { animation: admin-fade-rise 380ms cubic-bezier(0.22,1,0.36,1) both; }
+.admin-auth-form > *:nth-child(2) { animation-delay: 60ms; }
+.admin-auth-form > *:nth-child(3) { animation-delay: 120ms; }
+.admin-skeleton { gap: 12px; }
+.admin-skel { display: block; height: 14px; border-radius: 7px; background: var(--green-soft); animation: admin-skel-pulse 1.2s ease-in-out infinite; }
+.admin-skel-title { width: 38%; height: 20px; }
+.admin-links button, .admin-links a { transition: color 150ms ease, padding-left 180ms ease; }
+.admin-links button:hover, .admin-links a:hover { padding-left: 6px; }
+.admin-dot.live { animation: admin-skel-pulse 2s ease-in-out infinite; }
+
+/* tablet: narrower sidebar, 2-col stats */
+@media (min-width: 921px) and (max-width: 1100px) {
+  .admin-app { grid-template-columns: 212px minmax(0,1fr); }
+  .admin-stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .admin-content, .admin-topbar { padding-left: 22px; padding-right: 22px; }
+  .admin-savebar { left: calc(212px + (100vw - 212px)/2); width: min(916px, calc(100vw - 212px - 44px)); }
+}
+@media (max-width: 768px) {
+  .admin-auth-brand { padding: 22px 20px; }
+  .admin-auth-pitch h2 { font-size: 22px; }
+  .admin-auth-live { flex-wrap: wrap; }
+  .admin-topbar { flex-wrap: wrap; }
+  .admin-lead-actions { flex-direction: column; align-items: stretch; }
+  .admin-inline { min-width: 0; width: 100%; }
+  .admin-item-head { align-items: flex-start; }
+  .admin-tools { margin-left: 0; }
+}
+@media (max-width: 480px) {
+  .admin-content { padding: 14px 12px 150px; }
+  .admin-card { padding: 16px 14px; border-radius: 14px; }
+  .admin-topbar { padding: 12px; gap: 10px; }
+  .admin-topbar-title h1 { font-size: 19px; }
+  .admin-savestate { padding: 6px 10px; font-size: 12.5px; }
+  .admin-stat { font-size: 30px; }
+  .admin-stat-card { padding: 14px; }
+  .admin-savebar { flex-direction: column; align-items: stretch; padding: 14px; bottom: 10px; width: calc(100vw - 20px); }
+  .admin-savebar-btn { width: 100%; min-height: 46px; }
+  .admin-toast { bottom: 128px; }
+  .admin-auth-main { padding: 22px 16px 36px; }
+  .admin-auth-form h1 { font-size: 24px; }
+  .admin-btn { min-height: 44px; }
+}
+@media (max-width: 360px) {
+  .admin-stats { grid-template-columns: minmax(0,1fr); }
+  .admin-wordmark { font-size: 21px; }
+  .admin-tab { font-size: 14px; padding: 8px 11px; }
+  .admin-topbar-actions .admin-savestate { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-content > section > *, .admin-content > .admin-card, .admin-stats > *,
+  .admin-tab.on, .admin-auth-brand > *, .admin-auth-form > *,
+  .admin-skel, .admin-dot.live, .admin-toast, .admin-savebar { animation: none; }
+  .admin-tab, .admin-card, .admin-stat-card, .admin-btn, .admin-tools button,
+  .admin-check input, .admin-check input::after, .admin-links button, .admin-links a { transition: none; }
+  .admin-tab:hover, button.admin-stat-card:hover, .admin-btn:hover,
+  .admin-btn:active, .admin-tab:active { transform: none; }
+}
