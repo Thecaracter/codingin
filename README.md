@@ -70,12 +70,16 @@ scrypt + salt — password asli tidak pernah disimpan dan tidak bisa
 dibaca balik. Ganti password dari tab **Keamanan** di dashboard;
 mengganti password otomatis mengeluarkan semua sesi login lain.
 
-Env `ADMIN_PASSWORD` di Vercel hanya **bootstrap/fallback** selama
-tabel `admin_settings` masih kosong: login pertama yang berhasil
-lewat env otomatis menyimpan hash-nya ke Supabase, setelah itu
-Supabase jadi sumber kebenaran dan env tidak dipakai lagi.
+Password pertama dibuat pemilik sendiri di `/admin`: selama tabel
+`admin_settings` kosong, halaman itu menampilkan form **Buat password
+admin** yang meminta kode setup sekali pakai (kedaluwarsa 2 jam, hash-nya
+di tabel `public.admin_setup`) plus password pilihan pemilik. Env
+`ADMIN_PASSWORD` di Vercel **tidak dipakai lagi** dan boleh dihapus.
 
 Kalau terkunci (lupa password): hapus baris `id=1` di tabel
-`admin_settings` lewat dashboard Supabase, pastikan env
-`ADMIN_PASSWORD` di Vercel terisi password sementara, login sekali
-(hash tersimpan otomatis), lalu ganti password dari tab Keamanan.
+`admin_settings` lewat dashboard Supabase, lalu minta Syifa membuatkan
+kode setup baru — Syifa menyimpan hash scrypt kode itu ke `admin_setup`
+(`insert ... on conflict (id) do update set setup_code_hash=..., salt=...,
+expires_at=now()+interval '2 hours', used_at=null, attempts=0`) dan
+memberikan kodenya ke pemilik. Pemilik membuka `/admin` dan membuat
+password baru. Tidak ada password di env Vercel.

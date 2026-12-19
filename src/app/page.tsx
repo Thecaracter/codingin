@@ -14,6 +14,12 @@ const steps = [
   ["Serah terima & perawatan", "Domain, akun, dan data atas nama perusahaan. Perawatan bulanan tersedia tanpa kewajiban berlangganan selamanya."],
 ];
 
+const parseRupiah = (v: string) => {
+  const n = Number(v.replace(/[^0-9]/g, ""));
+  return Number.isFinite(n) && n > 0 ? n : 0;
+};
+const formatRupiah = (n: number) => "Rp" + n.toLocaleString("id-ID");
+
 export default async function Home() {
   const content = await getContent();
   const { hero, contact, services, products, portfolio, tiers, prices, faqs } = content;
@@ -509,14 +515,25 @@ export default async function Home() {
                   {tier.badge ? <span className="tier-badge">{tier.badge}</span> : null}
                   <p className="tier-name">{tier.name}</p>
                   <p className="tier-for">{tier.forWhom}</p>
-                  {tier.promoPrice ? (
-                    <>
-                      <p className="tier-normal"><s>{tier.price}</s><span>setup normal</span></p>
-                      <p className="tier-price tier-promo">{tier.promoPrice}<span>setup</span></p>
-                      {tier.promoNote ? <p className="tier-promo-note">{tier.promoNote}</p> : null}
-                    </>
-                  ) : (
-                    <p className="tier-price">{tier.price}<span>setup</span></p>
+                  {tier.promoPrice ? (() => {
+                    const normal = parseRupiah(tier.price);
+                    const promo = parseRupiah(tier.promoPrice);
+                    const hemat = normal > promo && promo > 0 ? normal - promo : 0;
+                    const pct = hemat ? Math.round((hemat / normal) * 100) : 0;
+                    return (
+                      <div className="tier-price-block">
+                        <div className="tier-promo-row">
+                          {tier.promoNote ? <span className="tier-promo-note">{tier.promoNote}</span> : null}
+                          {hemat ? <span className="tier-hemat">Hemat {formatRupiah(hemat)} ({pct}%)</span> : null}
+                        </div>
+                        <p className="tier-normal"><span className="tier-normal-label">Harga normal</span><s>{tier.price}</s></p>
+                        <p className="tier-price tier-promo">{tier.promoPrice}<span>setup, sekali bayar</span></p>
+                      </div>
+                    );
+                  })() : (
+                    <div className="tier-price-block tier-price-plain">
+                      <p className="tier-price">{tier.price}<span>setup, sekali bayar</span></p>
+                    </div>
                   )}
                   <p className="tier-sub">{tier.sub}</p>
                   <ul>

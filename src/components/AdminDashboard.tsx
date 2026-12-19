@@ -91,11 +91,16 @@ function move<T>(arr: T[], i: number, dir: -1 | 1): T[] {
 }
 
 export default function AdminDashboard() {
-  const [auth, setAuth] = useState<"loading" | "in" | "out" | "unconfigured">(
+  const [auth, setAuth] = useState<"loading" | "in" | "out" | "unconfigured" | "setup">(
     "loading"
   );
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
+  const [setupCode, setSetupCode] = useState("");
+  const [setupPw, setSetupPw] = useState("");
+  const [setupConfirm, setSetupConfirm] = useState("");
+  const [setupError, setSetupError] = useState("");
+  const [setupBusy, setSetupBusy] = useState(false);
   const [tab, setTab] = useState<Tab>("Ringkasan");
   const [content, setContent] = useState<SiteContent | null>(null);
   const [leads, setLeads] = useState<Lead[] | null>(null);
@@ -133,6 +138,7 @@ export default function AdminDashboard() {
     (async () => {
       const { status, data } = await api("/api/admin/me");
       if (status === 503) setAuth("unconfigured");
+      else if (data.setupRequired) setAuth("setup");
       else if (data.ok) {
         setAuth("in");
         loadAll();
@@ -151,8 +157,43 @@ export default function AdminDashboard() {
       setAuth("in");
       setPassword("");
       loadAll();
+    } else if (data.setupRequired) {
+      setAuth("setup");
     } else {
       setLoginError(data.error || "Gagal masuk. Coba lagi.");
+    }
+  };
+
+  const setup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSetupError("");
+    if (setupPw.length < 10) {
+      setSetupError("Password minimal 10 karakter.");
+      return;
+    }
+    if (setupPw !== setupConfirm) {
+      setSetupError("Konfirmasi password tidak sama.");
+      return;
+    }
+    setSetupBusy(true);
+    const { status, data } = await api("/api/admin/setup", {
+      method: "POST",
+      body: JSON.stringify({
+        code: setupCode,
+        password: setupPw,
+        confirmPassword: setupConfirm,
+      }),
+    });
+    setSetupBusy(false);
+    if (status === 200) {
+      setSetupCode("");
+      setSetupPw("");
+      setSetupConfirm("");
+      setAuth("in");
+      loadAll();
+      flash("Password admin tersimpan di Supabase. Selamat datang!");
+    } else {
+      setSetupError(data.error || "Gagal membuat password. Coba lagi.");
     }
   };
 
@@ -226,10 +267,52 @@ export default function AdminDashboard() {
           </p>
           <h1>Dashboard belum dikonfigurasi</h1>
           <p className="admin-muted">
-            ADMIN_PASSWORD belum dipasang di server. Pasang env itu di Vercel
-            (proyek codingin), lalu muat ulang halaman ini.
+            Server belum terhubung ke Supabase. Minta Syifa memeriksa
+            koneksi Supabase, lalu muat ulang halaman ini.
           </p>
         </div>
+      </div>
+    );
+  }
+
+  if (auth === "setup") {
+    return (
+      <div className="admin-shell">
+        <form className="admin-login-card" onSubmit={setup}>
+          <p className="admin-wordmark">
+            coding<span className="dot">.</span>in
+          </p>
+          <h1>Buat password admin</h1>
+          <p className="admin-muted">
+            Password admin belum ada. Masukkan kode setup sekali pakai dari
+            Syifa, lalu buat password sendiri. Password tersimpan sebagai
+            hash di Supabase, bukan di Vercel.
+          </p>
+          <Field
+            label="Kode setup"
+            value={setupCode}
+            onChange={setSetupCode}
+          />
+          <Field
+            type="password"
+            label="Password baru (minimal 10 karakter)"
+            value={setupPw}
+            onChange={setSetupPw}
+          />
+          <Field
+            type="password"
+            label="Konfirmasi password"
+            value={setupConfirm}
+            onChange={setSetupConfirm}
+          />
+          {setupError ? <p className="admin-error">{setupError}</p> : null}
+          <button className="admin-btn" type="submit" disabled={setupBusy}>
+            {setupBusy ? "Menyimpan…" : "Buat password & masuk"}
+          </button>
+          <a className="admin-back" href="/">
+            Kembali ke website
+          </a>
+        </form>
       </div>
     );
   }
