@@ -38,6 +38,128 @@ const TABS = [
 type Tab = (typeof TABS)[number];
 
 const LEAD_STATUSES = ["baru", "dihubungi", "penawaran", "deal", "batal"];
+const TAB_META: Record<Tab, string> = {
+  Ringkasan: "Kondisi website dan leads dalam sekali lihat.",
+  Konten: "Hero, pengumuman, dan kontak perusahaan di website.",
+  Layanan: "Layanan yang ditawarkan beserta harga dan waktu pengerjaan.",
+  Produk: "Produk yang tampil di section Produk website.",
+  Portofolio: "Bukti kerja yang tampil di website, urut dari atas.",
+  "Paket & Harga": "Paket segmen dan tabel harga per layanan.",
+  FAQ: "Pertanyaan yang sering ditanyakan calon klien.",
+  Leads: "Kiriman form website. Tindaklanjuti lewat WhatsApp.",
+  "AI Penulis": "Buat draft deskripsi, sunting, lalu simpan.",
+  Keamanan: "Password admin dan sesi login.",
+};
+
+const ICON_PATHS: Record<string, string[]> = {
+  Ringkasan: ["M4 4h7v7H4z", "M13 4h7v7h-7z", "M4 13h7v7H4z", "M13 13h7v7h-7z"],
+  Konten: ["M6 3h8l4 4v14H6z", "M14 3v4h4", "M9 12h6", "M9 16h6"],
+  Layanan: ["M12 3l9 5-9 5-9-5z", "M3 13l9 5 9-5"],
+  Produk: ["M12 3l8 4.5v9L12 21l-8-4.5v-9z", "M4 7.5l8 4.5 8-4.5", "M12 12v9"],
+  Portofolio: ["M3 8h18v12H3z", "M9 8V6a3 3 0 0 1 6 0v2", "M3 13h18"],
+  "Paket & Harga": ["M3 12V4h8l9 9-8 8z", "M7.5 7.5h.01"],
+  FAQ: ["M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18z", "M9.5 9.5A2.5 2.5 0 1 1 12 12.5V14", "M12 17h.01"],
+  Leads: ["M3 13l3-8h12l3 8v6H3z", "M3 13h6l1.5 2h3L15 13h6"],
+  "AI Penulis": ["M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z", "M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"],
+  Keamanan: ["M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z", "M9 12l2 2 4-4"],
+  external: ["M14 4h6v6", "M20 4L11 13", "M19 14v6H5V5h6"],
+  logout: ["M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", "M16 17l5-5-5-5", "M21 12H9"],
+  chevUp: ["M6 15l6-6 6 6"],
+  chevDown: ["M6 9l6 6 6-6"],
+  arrow: ["M5 12h14", "M13 6l6 6-6 6"],
+  check: ["M4 12.5l5 5L20 6.5"],
+  alert: ["M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18z", "M12 8v5", "M12 16.5h.01"],
+  plus: ["M12 5v14", "M5 12h14"],
+  inbox: ["M3 13l3-8h12l3 8v6H3z", "M3 13h6l1.5 2h3L15 13h6"],
+};
+
+function Icon({ name, size = 19 }: { name: string; size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {(ICON_PATHS[name] || []).map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </svg>
+  );
+}
+
+function StatusChip({ on, onText, offText }: { on: boolean; onText: string; offText: string }) {
+  return (
+    <span className={on ? "admin-chip on" : "admin-chip"}>
+      <span className="admin-dot" aria-hidden="true" />
+      {on ? onText : offText}
+    </span>
+  );
+}
+
+function EmptyState({ icon, title, text }: { icon: string; title: string; text: string }) {
+  return (
+    <div className="admin-card admin-empty">
+      <span className="admin-empty-icon">
+        <Icon name={icon} size={24} />
+      </span>
+      <strong>{title}</strong>
+      <p className="admin-muted">{text}</p>
+    </div>
+  );
+}
+
+function AuthShell({
+  title,
+  desc,
+  children,
+}: {
+  title: string;
+  desc: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="admin-auth">
+      <aside className="admin-auth-brand">
+        <p className="admin-wordmark light">
+          coding<span className="dot">.</span>in
+        </p>
+        <div className="admin-auth-pitch">
+          <h2>Semua isi website, diatur dari satu tempat.</h2>
+          <ul>
+            <li>
+              <Icon name="check" size={17} /> Edit konten, layanan, produk, dan harga
+            </li>
+            <li>
+              <Icon name="check" size={17} /> Pantau leads dan tindaklanjuti via WhatsApp
+            </li>
+            <li>
+              <Icon name="check" size={17} /> Tulis deskripsi dibantu AI Penulis
+            </li>
+          </ul>
+        </div>
+        <p className="admin-auth-live">
+          <span className="admin-dot live" aria-hidden="true" /> Live
+          <span className="admin-mono">codingin-ten.vercel.app</span>
+        </p>
+      </aside>
+      <main className="admin-auth-main">
+        <div className="admin-auth-form">
+          <h1>{title}</h1>
+          <p className="admin-muted">{desc}</p>
+          {children}
+        </div>
+      </main>
+    </div>
+  );
+}
+
 
 async function api(path: string, init?: RequestInit) {
   const res = await fetch(path, {
@@ -56,6 +178,7 @@ function Field({
   rows,
   hint,
   type,
+  mono,
 }: {
   label: string;
   value: string;
@@ -64,6 +187,7 @@ function Field({
   rows?: number;
   hint?: string;
   type?: string;
+  mono?: boolean;
 }) {
   return (
     <label className="admin-field">
@@ -75,7 +199,7 @@ function Field({
           onChange={(e) => onChange(e.target.value)}
         />
       ) : (
-        <input type={type || "text"} value={value} onChange={(e) => onChange(e.target.value)} />
+        <input className={mono ? "admin-mono" : undefined} type={type || "text"} value={value} onChange={(e) => onChange(e.target.value)} />
       )}
       {hint ? <small>{hint}</small> : null}
     </label>
@@ -104,7 +228,8 @@ export default function AdminDashboard() {
   const [tab, setTab] = useState<Tab>("Ringkasan");
   const [content, setContent] = useState<SiteContent | null>(null);
   const [leads, setLeads] = useState<Lead[] | null>(null);
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null);
+  const [savedSnapshot, setSavedSnapshot] = useState("");
   const [saving, setSaving] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
   const [aiResult, setAiResult] = useState("");
@@ -119,9 +244,9 @@ export default function AdminDashboard() {
   const [importMsg, setImportMsg] = useState("");
   const [importBusy, setImportBusy] = useState(false);
 
-  const flash = (msg: string) => {
-    setToast(msg);
-    window.setTimeout(() => setToast(""), 4200);
+  const flash = (msg: string, ok = true) => {
+    setToast({ msg, ok });
+    window.setTimeout(() => setToast(null), 4200);
   };
 
   const loadAll = useCallback(async () => {
@@ -129,7 +254,10 @@ export default function AdminDashboard() {
       api("/api/admin/content"),
       api("/api/admin/leads"),
     ]);
-    if (c.status === 200) setContent(c.data.content as SiteContent);
+    if (c.status === 200) {
+      setContent(c.data.content as SiteContent);
+      setSavedSnapshot(JSON.stringify(c.data.content));
+    }
     if (l.status === 200) setLeads(l.data.leads as Lead[]);
     else setLeads([]);
   }, []);
@@ -202,6 +330,7 @@ export default function AdminDashboard() {
     setAuth("out");
     setContent(null);
     setLeads(null);
+    setSavedSnapshot("");
   };
 
   const save = async () => {
@@ -214,9 +343,10 @@ export default function AdminDashboard() {
     setSaving(false);
     if (status === 200) {
       setContent(data.content as SiteContent);
+      setSavedSnapshot(JSON.stringify(data.content));
       flash("Tersimpan. Website langsung memakai konten terbaru.");
     } else {
-      flash(data.error || "Gagal menyimpan. Coba lagi.");
+      flash(data.error || "Gagal menyimpan. Coba lagi.", false);
     }
   };
 
@@ -229,7 +359,7 @@ export default function AdminDashboard() {
       body: JSON.stringify({ prompt, context }),
     });
     if (status !== 200) {
-      flash(data.error || "AI penulis gagal. Coba lagi.");
+      flash(data.error || "AI penulis gagal. Coba lagi.", false);
       return null;
     }
     setAiMode(data.mode || "");
@@ -244,55 +374,39 @@ export default function AdminDashboard() {
       method: "PATCH",
       body: JSON.stringify({ id, status }),
     });
-    if (res.status !== 200) flash(res.data.error || "Gagal mengubah status lead.");
+    if (res.status !== 200) flash(res.data.error || "Gagal mengubah status lead.", false);
     else flash("Status lead diperbarui.");
   };
 
   if (auth === "loading") {
     return (
-      <div className="admin-shell">
-        <div className="admin-login-card">
-          <p className="admin-muted">Memuat dashboard…</p>
-        </div>
-      </div>
+      <AuthShell title="Dashboard Admin" desc="Memuat dashboard…">
+        <p className="admin-muted">Sebentar, memeriksa sesi login.</p>
+      </AuthShell>
     );
   }
 
   if (auth === "unconfigured") {
     return (
-      <div className="admin-shell">
-        <div className="admin-login-card">
-          <p className="admin-wordmark">
-            coding<span className="dot">.</span>in
-          </p>
-          <h1>Dashboard belum dikonfigurasi</h1>
-          <p className="admin-muted">
-            Server belum terhubung ke Supabase. Minta Syifa memeriksa
-            koneksi Supabase, lalu muat ulang halaman ini.
-          </p>
-        </div>
-      </div>
+      <AuthShell title="Dashboard belum dikonfigurasi" desc="Server belum terhubung ke Supabase.">
+        <p className="admin-muted">
+          Minta Syifa memeriksa koneksi Supabase, lalu muat ulang halaman ini.
+        </p>
+        <a className="admin-back" href="/">
+          Kembali ke website
+        </a>
+      </AuthShell>
     );
   }
 
   if (auth === "setup") {
     return (
-      <div className="admin-shell">
-        <form className="admin-login-card" onSubmit={setup}>
-          <p className="admin-wordmark">
-            coding<span className="dot">.</span>in
-          </p>
-          <h1>Buat password admin</h1>
-          <p className="admin-muted">
-            Password admin belum ada. Masukkan kode setup sekali pakai dari
-            Syifa, lalu buat password sendiri. Password tersimpan sebagai
-            hash di Supabase, bukan di Vercel.
-          </p>
-          <Field
-            label="Kode setup"
-            value={setupCode}
-            onChange={setSetupCode}
-          />
+      <AuthShell
+        title="Buat password admin"
+        desc="Password admin belum ada. Masukkan kode setup sekali pakai dari Syifa, lalu buat password sendiri. Password tersimpan sebagai hash di Supabase, bukan di Vercel."
+      >
+        <form className="admin-auth-fields" onSubmit={setup}>
+          <Field label="Kode setup" value={setupCode} onChange={setSetupCode} />
           <Field
             type="password"
             label="Password baru (minimal 10 karakter)"
@@ -306,28 +420,24 @@ export default function AdminDashboard() {
             onChange={setSetupConfirm}
           />
           {setupError ? <p className="admin-error">{setupError}</p> : null}
-          <button className="admin-btn" type="submit" disabled={setupBusy}>
+          <button className="admin-btn admin-btn-full" type="submit" disabled={setupBusy}>
             {setupBusy ? "Menyimpan…" : "Buat password & masuk"}
           </button>
           <a className="admin-back" href="/">
             Kembali ke website
           </a>
         </form>
-      </div>
+      </AuthShell>
     );
   }
 
   if (auth === "out") {
     return (
-      <div className="admin-shell">
-        <form className="admin-login-card" onSubmit={login}>
-          <p className="admin-wordmark">
-            coding<span className="dot">.</span>in
-          </p>
-          <h1>Dashboard Admin</h1>
-          <p className="admin-muted">
-            Edit konten website, tambah produk, dan pantau leads dari sini.
-          </p>
+      <AuthShell
+        title="Dashboard Admin"
+        desc="Edit konten website, tambah produk, dan pantau leads dari sini."
+      >
+        <form className="admin-auth-fields" onSubmit={login}>
           <Field
             type="password"
             label="Password admin"
@@ -335,56 +445,79 @@ export default function AdminDashboard() {
             onChange={setPassword}
           />
           {loginError ? <p className="admin-error">{loginError}</p> : null}
-          <button className="admin-btn" type="submit">
+          <button className="admin-btn admin-btn-full" type="submit">
             Masuk
           </button>
           <a className="admin-back" href="/">
             Kembali ke website
           </a>
         </form>
-      </div>
+      </AuthShell>
     );
   }
 
   const newLeads = leads?.filter((l) => l.status === "baru").length ?? 0;
 
+  const dirty = Boolean(content) && JSON.stringify(content) !== savedSnapshot;
+  const saveState = saving ? "Menyimpan…" : dirty ? "Belum disimpan" : "Tersimpan";
+
   return (
-    <div className="admin-shell admin-wide">
-      <header className="admin-head">
-        <div>
-          <p className="admin-wordmark">
-            coding<span className="dot">.</span>in
-          </p>
-          <h1>Dashboard Admin</h1>
-        </div>
-        <div className="admin-head-actions">
-          <a className="admin-btn ghost" href="/" target="_blank" rel="noreferrer">
-            Lihat website
+    <div className="admin-app">
+      <aside className="admin-side">
+        <p className="admin-wordmark light">
+          coding<span className="dot">.</span>in
+        </p>
+        <nav className="admin-nav" aria-label="Menu dashboard">
+          {TABS.map((t) => (
+            <button
+              key={t}
+              className={tab === t ? "admin-tab on" : "admin-tab"}
+              onClick={() => setTab(t)}
+              aria-current={tab === t ? "page" : undefined}
+            >
+              <Icon name={t} />
+              <span>{t}</span>
+              {t === "Leads" && newLeads ? (
+                <span className="admin-count">{newLeads}</span>
+              ) : null}
+            </button>
+          ))}
+        </nav>
+        <div className="admin-side-foot">
+          <a href="/" target="_blank" rel="noreferrer">
+            <Icon name="external" size={17} /> Lihat website
           </a>
-          <button className="admin-btn ghost" onClick={logout}>
-            Keluar
+          <button onClick={logout}>
+            <Icon name="logout" size={17} /> Keluar
           </button>
         </div>
-      </header>
+      </aside>
 
-      <nav className="admin-tabs" aria-label="Menu dashboard">
-        {TABS.map((t) => (
-          <button
-            key={t}
-            className={tab === t ? "admin-tab on" : "admin-tab"}
-            onClick={() => setTab(t)}
-          >
-            {t}
-            {t === "Leads" && newLeads ? (
-              <span className="admin-count">{newLeads}</span>
-            ) : null}
-          </button>
-        ))}
-      </nav>
+      <div className="admin-main">
+        <header className="admin-topbar">
+          <div className="admin-topbar-title">
+            <h1>{tab}</h1>
+            <p>{TAB_META[tab]}</p>
+          </div>
+          <div className="admin-topbar-actions">
+            <span className={dirty ? "admin-savestate dirty" : "admin-savestate"} role="status">
+              <span className="admin-dot" aria-hidden="true" />
+              {saveState}
+            </span>
+            <a className="admin-iconbtn admin-mobile-only" href="/" target="_blank" rel="noreferrer" aria-label="Lihat website">
+              <Icon name="external" size={18} />
+            </a>
+            <button className="admin-iconbtn admin-mobile-only" onClick={logout} aria-label="Keluar">
+              <Icon name="logout" size={18} />
+            </button>
+          </div>
+        </header>
 
+        <main className="admin-content">
       {toast ? (
-        <div className="admin-toast" role="status">
-          {toast}
+        <div className={toast.ok ? "admin-toast" : "admin-toast error"} role="status">
+          <Icon name={toast.ok ? "check" : "alert"} size={18} />
+          <span>{toast.msg}</span>
         </div>
       ) : null}
 
@@ -395,34 +528,91 @@ export default function AdminDashboard() {
       ) : null}
 
       {tab === "Ringkasan" && content ? (
-        <section className="admin-grid">
-          <div className="admin-card">
-            <span className="admin-stat-label">Leads baru</span>
-            <strong className="admin-stat">{newLeads}</strong>
-            <p className="admin-muted">Belum dihubungi. Buka tab Leads untuk menindaklanjuti.</p>
+        <section>
+          <div className="admin-stats">
+            <button type="button" className="admin-stat-card" onClick={() => setTab("Leads")}>
+              <span className="admin-stat-top">
+                <span className="admin-stat-icon"><Icon name="Leads" size={18} /></span>
+                {newLeads ? <span className="admin-chip warn"><span className="admin-dot" aria-hidden="true" />Baru</span> : <span className="admin-chip on"><span className="admin-dot" aria-hidden="true" />Beres</span>}
+              </span>
+              <span className="admin-stat-label">Leads baru</span>
+              <strong className="admin-stat">{newLeads}</strong>
+              <span className="admin-muted">Belum dihubungi. Ketuk untuk membuka Leads.</span>
+            </button>
+            <div className="admin-stat-card">
+              <span className="admin-stat-top">
+                <span className="admin-stat-icon"><Icon name="inbox" size={18} /></span>
+              </span>
+              <span className="admin-stat-label">Total leads</span>
+              <strong className="admin-stat">{leads?.length ?? 0}</strong>
+              <span className="admin-muted">Dari form website, 100 terbaru.</span>
+            </div>
+            <button type="button" className="admin-stat-card" onClick={() => setTab("Produk")}>
+              <span className="admin-stat-top">
+                <span className="admin-stat-icon"><Icon name="Produk" size={18} /></span>
+                <StatusChip on={content.products.some((p) => p.visible)} onText="Tampil" offText="Kosong" />
+              </span>
+              <span className="admin-stat-label">Produk tampil</span>
+              <strong className="admin-stat">
+                {content.products.filter((p) => p.visible).length}
+                <span className="admin-stat-of"> / {content.products.length}</span>
+              </strong>
+              <span className="admin-muted">Tambah atau sembunyikan di tab Produk.</span>
+            </button>
+            <button type="button" className="admin-stat-card" onClick={() => setTab("Portofolio")}>
+              <span className="admin-stat-top">
+                <span className="admin-stat-icon"><Icon name="Portofolio" size={18} /></span>
+                <StatusChip on={content.portfolio.some((p) => p.visible)} onText="Tampil" offText="Kosong" />
+              </span>
+              <span className="admin-stat-label">Portofolio tampil</span>
+              <strong className="admin-stat">
+                {content.portfolio.filter((p) => p.visible).length}
+                <span className="admin-stat-of"> / {content.portfolio.length}</span>
+              </strong>
+              <span className="admin-muted">Bukti kerja di section Bukti Kerja.</span>
+            </button>
           </div>
-          <div className="admin-card">
-            <span className="admin-stat-label">Total leads</span>
-            <strong className="admin-stat">{leads?.length ?? 0}</strong>
-            <p className="admin-muted">Dari form website, 100 terbaru.</p>
-          </div>
-          <div className="admin-card">
-            <span className="admin-stat-label">Produk tampil</span>
-            <strong className="admin-stat">
-              {content.products.filter((p) => p.visible).length}
-            </strong>
-            <p className="admin-muted">
-              Dari {content.products.length} produk. Tambah atau sembunyikan di tab Produk.
-            </p>
-          </div>
-          <div className="admin-card">
-            <span className="admin-stat-label">Jalan pintas</span>
-            <div className="admin-links">
-              <button onClick={() => setTab("Produk")}>Tambah produk</button>
-              <button onClick={() => setTab("Konten")}>Edit hero & kontak</button>
-              <button onClick={() => setTab("AI Penulis")}>Tulis deskripsi dengan AI</button>
-              <a href="https://klinik-ads.vercel.app" target="_blank" rel="noreferrer">
-                Buka demo klinik
+
+          <div className="admin-grid">
+            <div className="admin-card">
+              <div className="admin-section-head">
+                <h2>Jalan pintas</h2>
+                <p>Pekerjaan yang paling sering dilakukan.</p>
+              </div>
+              <div className="admin-links">
+                <button onClick={() => setTab("Produk")}>
+                  <span>Tambah produk</span><Icon name="arrow" size={16} />
+                </button>
+                <button onClick={() => setTab("Konten")}>
+                  <span>Edit hero &amp; kontak</span><Icon name="arrow" size={16} />
+                </button>
+                <button onClick={() => setTab("Layanan")}>
+                  <span>{content.services.length} layanan aktif — kelola layanan</span><Icon name="arrow" size={16} />
+                </button>
+                <button onClick={() => setTab("AI Penulis")}>
+                  <span>Tulis deskripsi dengan AI</span><Icon name="arrow" size={16} />
+                </button>
+                <a href="https://klinik-ads.vercel.app" target="_blank" rel="noreferrer">
+                  <span>Buka demo klinik</span><Icon name="external" size={16} />
+                </a>
+              </div>
+            </div>
+            <div className="admin-card">
+              <div className="admin-section-head">
+                <h2>Website</h2>
+                <p>Perubahan yang disimpan langsung tampil di website.</p>
+              </div>
+              <p className="admin-live-row">
+                <span className="admin-chip on"><span className="admin-dot" aria-hidden="true" />Live</span>
+                <span className="admin-mono">codingin-ten.vercel.app</span>
+              </p>
+              <p className="admin-muted">
+                {dirty
+                  ? "Ada perubahan yang belum disimpan. Simpan dari bar di bawah agar tampil di website."
+                  : "Semua perubahan sudah tersimpan dan tampil di website."}
+              </p>
+              <a className="admin-btn ghost" href="/" target="_blank" rel="noreferrer">
+                <Icon name="external" size={16} /> Lihat website
               </a>
             </div>
           </div>
@@ -430,8 +620,12 @@ export default function AdminDashboard() {
       ) : null}
 
       {tab === "Konten" && content ? (
-        <section className="admin-card">
-          <h2>Hero & pengumuman</h2>
+        <section>
+          <div className="admin-card">
+            <div className="admin-section-head">
+              <h2>Hero &amp; pengumuman</h2>
+              <p>Bagian paling atas yang pertama dilihat pengunjung website.</p>
+            </div>
           <Field
             label="Pengumuman (kosongkan bila tidak ada)"
             value={content.announcement}
@@ -482,7 +676,12 @@ export default function AdminDashboard() {
               setContent({ ...content, hero: { ...content.hero, note: v } })
             }
           />
-          <h2>Kontak perusahaan</h2>
+          </div>
+          <div className="admin-card">
+            <div className="admin-section-head">
+              <h2>Kontak perusahaan</h2>
+              <p>Nomor dan akun resmi coding.in yang tampil di website.</p>
+            </div>
           <div className="admin-cols">
             <Field
               label="WhatsApp (tampil)"
@@ -496,6 +695,7 @@ export default function AdminDashboard() {
             />
             <Field
               label="WhatsApp (nomor link, format 62…)"
+          mono
               value={content.contact.whatsappNumber}
               onChange={(v) =>
                 setContent({
@@ -535,12 +735,15 @@ export default function AdminDashboard() {
               }
             />
           </div>
-          <SaveBar saving={saving} onSave={save} />
+          </div>
         </section>
       ) : null}
 
       {tab === "Layanan" && content ? (
         <section>
+          {content.services.length === 0 ? (
+            <EmptyState icon="Layanan" title="Belum ada layanan." text="Tambah layanan pertama dengan tombol di bawah, lalu simpan." />
+          ) : null}
           {content.services.map((svc, i) => (
             <div className="admin-card" key={i}>
               <div className="admin-item-head">
@@ -612,20 +815,22 @@ export default function AdminDashboard() {
           >
             + Tambah layanan
           </button>
-          <SaveBar saving={saving} onSave={save} />
         </section>
       ) : null}
 
       {tab === "Produk" && content ? (
         <section>
           <p className="admin-muted admin-intro">
-            Produk yang dicentang tampil muncul di section Produk website.
-            Sembunyikan tanpa menghapus dengan melepas centangnya.
+            Produk dengan saklar Tampil aktif muncul di section Produk website.
+            Sembunyikan tanpa menghapus dengan mematikan saklarnya.
           </p>
+          {content.products.length === 0 ? (
+            <EmptyState icon="Produk" title="Belum ada produk." text="Tambah produk pertama dengan tombol di bawah, lalu simpan." />
+          ) : null}
           {content.products.map((prod, i) => (
             <div className="admin-card" key={i}>
               <div className="admin-item-head">
-                <strong>{prod.name || "Produk baru"}</strong>
+                <strong className="admin-item-title">{prod.name || "Produk baru"} <StatusChip on={prod.visible} onText="Tampil" offText="Tersembunyi" /></strong>
                 <label className="admin-check">
                   <input
                     type="checkbox"
@@ -639,7 +844,7 @@ export default function AdminDashboard() {
                       })
                     }
                   />
-                  Tampil di website
+                  Tampil
                 </label>
                 <ItemTools
                   onUp={() =>
@@ -709,22 +914,23 @@ export default function AdminDashboard() {
           >
             + Tambah produk
           </button>
-          <SaveBar saving={saving} onSave={save} />
         </section>
       ) : null}
 
       {tab === "Portofolio" && content ? (
         <section>
           <p className="admin-muted admin-intro">
-            Kartu portofolio yang dicentang tampil muncul di section Bukti Kerja
-            website. Urutan di sini adalah urutan tampilnya.
+            Kartu portofolio dengan saklar Tampil aktif muncul di section Bukti
+            Kerja website. Urutan di sini adalah urutan tampilnya.
           </p>
           <div className="admin-card">
-            <strong>Impor dari GitHub/Vercel</strong>
-            <p className="admin-muted">
-              Menarik daftar repo dan proyek jadi kandidat. Tidak ada yang
-              langsung tampil di website sebelum Papah tambahkan dan simpan.
-            </p>
+            <div className="admin-section-head">
+              <h2>Impor dari GitHub/Vercel</h2>
+              <p>
+                Menarik daftar repo dan proyek jadi kandidat. Tidak ada yang
+                langsung tampil di website sebelum Papah tambahkan dan simpan.
+              </p>
+            </div>
             <button
               className="admin-btn ghost"
               disabled={importBusy}
@@ -761,7 +967,7 @@ export default function AdminDashboard() {
                         <strong>{c.name}</strong>{" "}
                         <small>
                           {c.source || ""}
-                          {c.live ? ` · ${c.live}` : ""}
+                          {c.live ? <> · <span className="admin-mono">{c.live}</span></> : ""}
                         </small>
                       </span>
                       <button
@@ -783,10 +989,13 @@ export default function AdminDashboard() {
               </div>
             ) : null}
           </div>
+          {content.portfolio.length === 0 ? (
+            <EmptyState icon="Portofolio" title="Belum ada portofolio." text="Impor dari GitHub/Vercel di atas, atau tambah manual dengan tombol di bawah." />
+          ) : null}
           {content.portfolio.map((item, i) => (
             <div className="admin-card" key={i}>
               <div className="admin-item-head">
-                <strong>{item.name || "Portofolio baru"}</strong>
+                <strong className="admin-item-title">{item.name || "Portofolio baru"} <StatusChip on={item.visible} onText="Tampil" offText="Tersembunyi" /></strong>
                 <label className="admin-check">
                   <input
                     type="checkbox"
@@ -800,7 +1009,7 @@ export default function AdminDashboard() {
                       })
                     }
                   />
-                  Tampil di website
+                  Tampil
                 </label>
                 <ItemTools
                   onUp={() =>
@@ -869,17 +1078,19 @@ export default function AdminDashboard() {
           >
             + Tambah portofolio
           </button>
-          <SaveBar saving={saving} onSave={save} />
         </section>
       ) : null}
 
       {tab === "Paket & Harga" && content ? (
         <section>
           <h2 className="admin-section-title">Paket segmen</h2>
+          {content.tiers.length === 0 ? (
+            <EmptyState icon="Paket & Harga" title="Belum ada paket." text="Tambah paket pertama dengan tombol di bawah, lalu simpan." />
+          ) : null}
           {content.tiers.map((tier, i) => (
             <div className="admin-card" key={i}>
               <div className="admin-item-head">
-                <strong>{tier.name || "Paket baru"}</strong>
+                <strong className="admin-item-title">{tier.name || "Paket baru"} <StatusChip on={tier.hot} onText="Ditonjolkan" offText="Standar" /></strong>
                 <label className="admin-check">
                   <input
                     type="checkbox"
@@ -893,7 +1104,7 @@ export default function AdminDashboard() {
                       })
                     }
                   />
-                  Ditonjolkan (hijau tua)
+                  Ditonjolkan
                 </label>
                 <ItemTools
                   onUp={() =>
@@ -937,6 +1148,9 @@ export default function AdminDashboard() {
           </button>
 
           <h2 className="admin-section-title">Tabel harga per layanan</h2>
+          {content.prices.length === 0 ? (
+            <EmptyState icon="Paket & Harga" title="Belum ada baris harga." text="Tambah baris harga pertama dengan tombol di bawah, lalu simpan." />
+          ) : null}
           {content.prices.map((row, i) => (
             <div className="admin-card" key={i}>
               <div className="admin-item-head">
@@ -981,12 +1195,14 @@ export default function AdminDashboard() {
           >
             + Tambah baris harga
           </button>
-          <SaveBar saving={saving} onSave={save} />
         </section>
       ) : null}
 
       {tab === "FAQ" && content ? (
         <section>
+          {content.faqs.length === 0 ? (
+            <EmptyState icon="FAQ" title="Belum ada pertanyaan." text="Tambah pertanyaan pertama dengan tombol di bawah, lalu simpan." />
+          ) : null}
           {content.faqs.map((faq, i) => (
             <div className="admin-card" key={i}>
               <div className="admin-item-head">
@@ -1025,7 +1241,6 @@ export default function AdminDashboard() {
           >
             + Tambah pertanyaan
           </button>
-          <SaveBar saving={saving} onSave={save} />
         </section>
       ) : null}
 
@@ -1037,19 +1252,27 @@ export default function AdminDashboard() {
             </div>
           ) : leads.length === 0 ? (
             <div className="admin-card admin-empty">
+              <span className="admin-empty-icon"><Icon name="Leads" size={24} /></span>
               <strong>Belum ada leads masuk.</strong>
               <p className="admin-muted">
                 Kiriman form website akan muncul di sini. Sementara itu, outreach
                 WhatsApp tetap jalan seperti biasa.
               </p>
+              <a className="admin-btn ghost" href="/" target="_blank" rel="noreferrer">
+                <Icon name="external" size={16} /> Lihat website
+              </a>
             </div>
           ) : (
             leads.map((lead) => (
               <div className="admin-card admin-lead" key={lead.id}>
                 <div className="admin-item-head">
-                  <strong>
+                  <strong className="admin-item-title">
                     {lead.name}
                     {lead.company ? ` · ${lead.company}` : ""}
+                    <span className={`admin-chip lead-${lead.status}`}>
+                      <span className="admin-dot" aria-hidden="true" />
+                      {lead.status}
+                    </span>
                   </strong>
                   <span className="admin-muted">
                     {new Date(lead.created_at).toLocaleString("id-ID", {
@@ -1093,12 +1316,14 @@ export default function AdminDashboard() {
 
       {tab === "AI Penulis" ? (
         <section className="admin-card">
-          <h2>Tulis deskripsi dengan AI</h2>
-          <p className="admin-muted">
+          <div className="admin-section-head">
+            <h2>Tulis deskripsi dengan AI</h2>
+            <p>
             Minta draft deskripsi layanan, produk, atau pengumuman. Hasilnya
             selalu bisa disunting sebelum disimpan. Tombol “Tulis dengan AI” di
             tiap layanan/produk mengisi deskripsinya langsung.
-          </p>
+            </p>
+          </div>
           <Field
             label="Mau dibuatkan teks apa?"
             textarea
@@ -1141,12 +1366,14 @@ export default function AdminDashboard() {
 
       {tab === "Keamanan" ? (
         <section className="admin-card">
-          <h2>Ganti password admin</h2>
-          <p className="admin-muted">
+          <div className="admin-section-head">
+            <h2>Ganti password admin</h2>
+            <p>
             Password tersimpan di Supabase sebagai hash (tidak bisa dibaca
             balik, termasuk oleh Mamah). Mengganti password otomatis
             mengeluarkan semua sesi login lain.
-          </p>
+            </p>
+          </div>
           <Field
             label="Password sekarang"
             type="password"
@@ -1202,23 +1429,20 @@ export default function AdminDashboard() {
           </button>
         </section>
       ) : null}
-    </div>
-  );
-}
+        </main>
 
-function SaveBar({
-  saving,
-  onSave,
-}: {
-  saving: boolean;
-  onSave: () => void;
-}) {
-  return (
-    <div className="admin-savebar">
-      <span>Perubahan baru tampil di website setelah disimpan.</span>
-      <button className="admin-btn" disabled={saving} onClick={onSave}>
-        {saving ? "Menyimpan…" : "Simpan perubahan"}
-      </button>
+        {dirty ? (
+          <div className="admin-savebar" role="region" aria-label="Simpan perubahan">
+            <span className="admin-savebar-text">
+              <span className="admin-dot warn" aria-hidden="true" />
+              Ada perubahan belum disimpan. Baru tampil di website setelah disimpan.
+            </span>
+            <button className="admin-btn admin-savebar-btn" disabled={saving} onClick={save}>
+              {saving ? "Menyimpan…" : "Simpan perubahan"}
+            </button>
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -1234,11 +1458,11 @@ function ItemTools({
 }) {
   return (
     <div className="admin-tools">
-      <button type="button" onClick={onUp} aria-label="Naikkan urutan">
-        ↑
+      <button type="button" onClick={onUp} aria-label="Naikkan urutan" title="Naikkan urutan">
+        <Icon name="chevUp" size={17} />
       </button>
-      <button type="button" onClick={onDown} aria-label="Turunkan urutan">
-        ↓
+      <button type="button" onClick={onDown} aria-label="Turunkan urutan" title="Turunkan urutan">
+        <Icon name="chevDown" size={17} />
       </button>
       <button type="button" className="danger" onClick={onRemove}>
         Hapus
@@ -1309,11 +1533,13 @@ function ProductEditor({
         <Field label="Teks tombol" value={prod.ctaText} onChange={(v) => onChange({ ...prod, ctaText: v })} />
         <Field
           label="Link tombol (kosong = WhatsApp)"
+          mono
           value={prod.ctaUrl}
           onChange={(v) => onChange({ ...prod, ctaUrl: v })}
         />
         <Field
           label="URL gambar (opsional)"
+          mono
           value={prod.imageUrl}
           onChange={(v) => onChange({ ...prod, imageUrl: v })}
           hint="Boleh /demo-klinik.jpg atau URL gambar publik."
@@ -1355,10 +1581,13 @@ function PortfolioEditor({
         <Field label="Nama repo/proyek" value={item.name} onChange={(v) => onChange({ ...item, name: v })} />
         <Field label="Judul kartu" value={item.title} onChange={(v) => onChange({ ...item, title: v })} />
         <Field label="Badge (opsional)" value={item.badge} onChange={(v) => onChange({ ...item, badge: v })} />
-        <Field label="Link repo GitHub" value={item.repo} onChange={(v) => onChange({ ...item, repo: v })} />
-        <Field label="Link live (opsional)" value={item.live} onChange={(v) => onChange({ ...item, live: v })} />
+        <Field label="Link repo GitHub"
+          mono value={item.repo} onChange={(v) => onChange({ ...item, repo: v })} />
+        <Field label="Link live (opsional)"
+          mono value={item.live} onChange={(v) => onChange({ ...item, live: v })} />
         <Field
           label="URL gambar (opsional)"
+          mono
           value={item.imageUrl}
           onChange={(v) => onChange({ ...item, imageUrl: v })}
           hint="Kosongkan bila tidak ada screenshot yang layak tampil."
